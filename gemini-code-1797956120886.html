@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TWO SPOONS — A Private Culinary Experience by NightWing Inc.</title>
+  <!-- Google Fonts: Space Grotesk, Manrope, Playfair Display, Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Three.js for the Interactive 3D World Globe -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #020617;
+      --bg-secondary: #0a1128;
+      --bg-card: rgba(10, 17, 40, 0.78);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #00a8ff;
+      --accent-soft: rgba(0, 168, 255, 0.14);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.15);
+      --burgundy: #7f1d3d;
+      --border-color: rgba(0, 168, 255, 0.22);
+      --border-subtle: rgba(203, 213, 225, 0.1);
+      --shadow-glow: 0 14px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 168, 255, 0.08);
+    }
+
+    html.light-mode {
+      --bg-primary: #f4f7fb;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: rgba(2, 132, 199, 0.25);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --shadow-glow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Independent Theme Presets */
+    [data-theme="midnight"] { --bg-primary:#020617; --bg-secondary:#0a1128; --bg-card:rgba(10,17,40,0.8); --accent:#00a8ff; --accent-soft:rgba(0,168,255,0.14); --border-color:rgba(0,168,255,0.25); }
+    [data-theme="rosenoir"] { --bg-primary:#0c0509; --bg-secondary:#1a0a13; --bg-card:rgba(30,13,22,0.82); --accent:#e11d74; --accent-soft:rgba(225,29,116,0.15); --border-color:rgba(225,29,116,0.28); }
+    [data-theme="forest"]   { --bg-primary:#040d09; --bg-secondary:#091e14; --bg-card:rgba(11,31,21,0.82); --accent:#10b981; --accent-soft:rgba(16,185,129,0.15); --border-color:rgba(16,185,129,0.28); }
+    [data-theme="golden"]   { --bg-primary:#0f0b05; --bg-secondary:#1c150a; --bg-card:rgba(32,24,11,0.84); --accent:#d4af37; --accent-soft:rgba(212,175,55,0.16); --border-color:rgba(212,175,55,0.3); }
+    [data-theme="ocean"]    { --bg-primary:#020b14; --bg-secondary:#071a2b; --bg-card:rgba(9,28,46,0.82); --accent:#38bdf8; --accent-soft:rgba(56,189,248,0.16); --border-color:rgba(56,189,248,0.28); }
+    [data-theme="monochrome"] { --bg-primary:#09090b; --bg-secondary:#121215; --bg-card:rgba(24,24,27,0.84); --accent:#e2e8f0; --accent-soft:rgba(226,232,240,0.12); --border-color:rgba(226,232,240,0.22); }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Manrope', 'Cairo', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--accent-soft), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(212, 175, 55, 0.06), transparent 38%);
+    }
+
+    .font-ui { font-family: 'Space Grotesk', 'Cairo', sans-serif; }
+    .font-editorial { font-family: 'Playfair Display', 'Cairo', serif; }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-glow);
+      border-radius: 1rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .glass-card:hover { border-color: var(--accent); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #020617; font-weight: 700; border-radius: 0.75rem;
+      transition: transform 0.18s ease, box-shadow 0.2s ease; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-soft); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #a17c1a);
+      color: #020617; font-weight: 700; border-radius: 0.75rem; cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--gold-soft); }
+
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border-color);
+      color: var(--text-primary); border-radius: 0.75rem; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-outline:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .input-field {
+      width: 100%; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border-subtle);
+      color: var(--text-primary); border-radius: 0.75rem; padding: 0.65rem 0.9rem;
+      font-size: 0.9rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    html.light-mode .input-field { background: rgba(255,255,255,0.92); border-color: rgba(15,23,42,0.14); }
+    .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 0.7rem; width: 100%;
+      padding: 0.65rem 0.9rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.88rem;
+      color: var(--text-secondary); border: 1px solid transparent; transition: all 0.18s ease;
+      text-align: right; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--accent-soft); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); border-color: var(--border-color); }
+
+    .badge-electric { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-color); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(212,175,55,0.3); }
+
+    .stamp-ring {
+      border: 2px dashed var(--accent); transform: rotate(-6deg);
+      box-shadow: inset 0 0 12px var(--accent-soft);
+    }
+
+    .cert-frame {
+      border: 3px double var(--accent);
+      background: linear-gradient(145deg, #020617 0%, #0a1128 55%, #020617 100%);
+      box-shadow: 0 0 50px rgba(0,168,255,0.15);
+    }
+
+    #globe-container canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+    #globe-container canvas:active { cursor: grabbing; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseWing { 0%,100% { filter: drop-shadow(0 0 10px rgba(0,168,255,0.6)); } 50% { filter: drop-shadow(0 0 24px rgba(0,168,255,0.95)); } }
+    .animate-fade { animation: fadeUp 0.28s ease forwards; }
+    .animate-wing { animation: pulseWing 2.2s ease-in-out infinite; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-cert, #printable-cert * { visibility: visible; }
+      #printable-cert { position: fixed; inset: 0; z-index: 9999; padding: 2rem; background: #020617 !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ================= LOADING SPLASH SCREEN ================= -->
+  <div id="splash-screen" class="fixed inset-0 z-[200] bg-[#020617] flex flex-col items-center justify-center transition-opacity duration-500">
+    <div id="splash-logo" class="animate-wing mb-4"></div>
+    <div class="font-ui text-2xl font-bold tracking-widest text-white">NightWing <span class="text-[#00a8ff]">Inc.</span></div>
+    <div class="text-[10px] tracking-[0.35em] text-slate-400 uppercase mt-1.5">BUILDING A SMARTER TOMORROW.</div>
+    <div class="w-40 h-0.5 bg-slate-800 rounded-full overflow-hidden mt-6">
+      <div class="h-full bg-[#00a8ff] w-2/3 animate-pulse"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[150] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[140] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-md w-full p-6 text-center animate-fade">
+      <h3 id="confirm-title" class="text-lg font-bold mb-2">تأكيد الإجراء</h3>
+      <p id="confirm-msg" class="text-sm text-[var(--text-secondary)] mb-6">هل أنت متأكد؟</p>
+      <div class="flex justify-center gap-3">
+        <button id="confirm-yes" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">تأكيد</button>
+        <button id="confirm-no" class="btn-outline px-5 py-2 text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute top-[-15%] right-[-10%] w-[520px] h-[520px] rounded-full blur-[130px] bg-[#00a8ff]/15"></div>
+      <div class="absolute bottom-[-15%] left-[-10%] w-[480px] h-[480px] rounded-full blur-[130px] bg-[#d4af37]/10"></div>
+    </div>
+
+    <div class="glass-card max-w-md w-full p-8 relative z-10 animate-fade">
+      <div class="flex flex-col items-center text-center mb-7">
+        <div id="login-nw-logo" class="mb-3"></div>
+        <div class="font-ui text-lg font-bold tracking-wider text-white">NightWing <span class="text-[#00a8ff]">Inc.</span></div>
+        <div class="text-[9px] tracking-[0.28em] uppercase text-[var(--text-muted)] mt-0.5">BUILDING A SMARTER TOMORROW.</div>
+
+        <div class="w-full h-px bg-gradient-to-r from-transparent via-[#00a8ff]/40 to-transparent my-4"></div>
+
+        <h1 class="font-editorial text-3xl font-bold text-[#d4af37] tracking-wide">TWO SPOONS</h1>
+        <p class="text-xs text-[var(--text-secondary)] mt-1">Two Hearts. One Kitchen. Endless Flavors.</p>
+      </div>
+
+      <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">اسم المستخدم <span class="text-[var(--text-muted)]">(Night أو Nora)</span></label>
+          <input id="login-username" type="text" class="input-field" placeholder="Night أو Nora" autocomplete="username" />
+          <div class="flex gap-2 mt-2">
+            <button type="button" onclick="quickFill('Night')" class="text-xs px-3 py-1 rounded-full btn-outline">Night 🌙</button>
+            <button type="button" onclick="quickFill('Nora')" class="text-xs px-3 py-1 rounded-full btn-outline">Nora ✨</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">كلمة المرور</label>
+          <div class="relative">
+            <input id="login-password" type="password" class="input-field pl-10" placeholder="أدخل كلمة المرور..." autocomplete="current-password" />
+            <button type="button" id="toggle-pw" class="absolute top-1/2 -translate-y-1/2 left-3 text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer" aria-label="إظهار أو إخفاء كلمة المرور">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="login-remember" type="checkbox" checked class="accent-[#00a8ff]" />
+            <span>تذكّر الجلسة</span>
+          </label>
+          <span class="px-2 py-0.5 rounded-full badge-electric text-[10px]">Firebase Auth & RTDB</span>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3 text-sm flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i> دخول إلى الأكاديمية الخاصة
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-[var(--border-subtle)] text-center text-[10px] text-[var(--text-muted)]">
+        لا يوجد تسجيل عام. مخصّص حصرياً لـ <strong>Night</strong> و <strong>Nora</strong> بصلاحيات متساوية.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/65 z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-50 h-screen w-72 bg-[var(--bg-secondary)] border-l border-[var(--border-color)] flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0">
+      <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="sidebar-nw-logo"></div>
+          <div>
+            <div class="font-ui text-base font-bold text-white leading-none">NightWing <span class="text-[#00a8ff]">Inc.</span></div>
+            <div class="font-editorial text-xs text-[#d4af37] mt-0.5 font-semibold">TWO SPOONS</div>
+          </div>
+        </div>
+        <button class="lg:hidden p-1 text-[var(--text-secondary)]" onclick="toggleMobileSidebar(false)"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="mx-3 mt-3 p-3 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-color)] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="sb-avatar" class="w-9 h-9 rounded-full bg-[var(--accent)] text-[#020617] font-bold flex items-center justify-center text-sm font-ui"></div>
+          <div>
+            <div id="sb-user" class="font-bold text-sm leading-tight">Night</div>
+            <div id="sb-level" class="text-[11px] text-[var(--accent)]">The Beginner</div>
+          </div>
+        </div>
+        <span id="sb-xp" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/35 text-[#d4af37]">0 XP</span>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+        <button class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>لوحة التحكم</span></button>
+        <button class="nav-item" data-view="globe" onclick="navigateTo('globe')"><i data-lucide="globe" class="w-4 h-4"></i><span>حول العالم (3D Globe)</span></button>
+        <button class="nav-item" data-view="cookbook" onclick="navigateTo('cookbook')"><i data-lucide="book-open" class="w-4 h-4"></i><span>كتاب الوصفات</span></button>
+        <button class="nav-item" data-view="cooktogether" onclick="navigateTo('cooktogether')"><i data-lucide="users" class="w-4 h-4"></i><span>نطبخ معاً (Cook Together)</span></button>
+        <button class="nav-item" data-view="memories" onclick="navigateTo('memories')"><i data-lucide="camera" class="w-4 h-4"></i><span>ذكرياتنا</span></button>
+        <button class="nav-item" data-view="inventory" onclick="navigateTo('inventory')"><i data-lucide="package" class="w-4 h-4"></i><span>مخزون المطبخ</span></button>
+        <button class="nav-item" data-view="mystery" onclick="navigateTo('mystery')"><i data-lucide="help-circle" class="w-4 h-4"></i><span>الوصفة الغامضة</span></button>
+        <button class="nav-item" data-view="passport" onclick="navigateTo('passport')"><i data-lucide="compass" class="w-4 h-4"></i><span>جواز التذوق</span></button>
+        <button class="nav-item" data-view="journey" onclick="navigateTo('journey')"><i data-lucide="award" class="w-4 h-4"></i><span>الرحلة الطهوية</span></button>
+        <button class="nav-item" data-view="themes" onclick="navigateTo('themes')"><i data-lucide="palette" class="w-4 h-4"></i><span>استوديو المظهر</span></button>
+        <button class="nav-item" data-view="about" onclick="navigateTo('about')"><i data-lucide="cpu" class="w-4 h-4"></i><span>عن NightWing Inc.</span></button>
+      </nav>
+
+      <div class="p-3 border-t border-[var(--border-subtle)] space-y-1.5">
+        <button onclick="switchUserQuick()" class="w-full btn-outline py-2 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="repeat" class="w-3.5 h-3.5"></i> تبديل العرض إلى <span id="sb-switch-name">Nora</span>
+        </button>
+        <button onclick="logout()" class="w-full py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-[var(--bg-secondary)]/85 backdrop-blur-md border-b border-[var(--border-subtle)] px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button class="lg:hidden p-2 rounded-xl btn-outline" onclick="toggleMobileSidebar(true)"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <div class="truncate">
+            <h2 id="page-title" class="font-ui text-lg font-bold leading-tight truncate">لوحة التحكم</h2>
+            <p id="page-subtitle" class="text-[11px] text-[var(--text-muted)] truncate">Two Hearts. One Kitchen. Endless Flavors.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full badge-electric font-ui">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00a8ff]"></span>
+            <span id="hdr-theme-label">Midnight</span>
+          </span>
+          <button onclick="toggleLightDarkQuick()" class="p-2 rounded-xl btn-outline" title="تبديل فاتح/داكن"><i data-lucide="sun-moon" class="w-4 h-4"></i></button>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-fade"></main>
+
+      <footer class="border-t border-[var(--border-subtle)] px-6 py-4 text-center text-[11px] text-[var(--text-muted)]">
+        <span class="font-ui font-bold text-white">NightWing <span class="text-[#00a8ff]">Inc.</span></span> — BUILDING A SMARTER TOMORROW. • TWO SPOONS © 2026
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div id="country-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 md:p-6 overflow-y-auto">
+    <div id="country-modal-body" class="glass-card max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 relative animate-fade"></div>
+  </div>
+
+  <div id="recipe-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-6 overflow-y-auto">
+    <div id="recipe-modal-body" class="glass-card max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 relative animate-fade"></div>
+  </div>
+
+  <div id="recipe-form-modal" class="fixed inset-0 z-[88] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-6 overflow-y-auto">
+    <div class="glass-card max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 relative animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="rf-modal-title" class="text-xl font-bold text-[var(--accent)]">إضافة وصفة جديدة</h3>
+        <button onclick="closeModal('recipe-form-modal')" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="recipe-form" class="space-y-3">
+        <input type="hidden" id="rf-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="rf-title" required class="input-field" placeholder="اسم الوصفة *" />
+          <select id="rf-country" class="input-field"></select>
+          <select id="rf-category" class="input-field">
+            <option value="Main Course">Main Course — طبق رئيسي</option>
+            <option value="Side Dish">Side Dish — طبق جانبي</option>
+            <option value="Dessert">Dessert — حلويات</option>
+          </select>
+          <select id="rf-difficulty" class="input-field">
+            <option value="سهل">سهل (Easy)</option>
+            <option value="متوسط">متوسط (Medium)</option>
+            <option value="متقدم">متقدم (Advanced)</option>
+          </select>
+          <input id="rf-prep" type="number" min="1" value="15" class="input-field" placeholder="تحضير (دقيقة)" />
+          <input id="rf-cook" type="number" min="1" value="30" class="input-field" placeholder="طهي (دقيقة)" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="rf-addedBy" class="input-field">
+            <option value="Night">Added by Night</option>
+            <option value="Nora">Added by Nora</option>
+            <option value="Together">Added together</option>
+          </select>
+          <input id="rf-image" class="input-field" placeholder="رابط صورة (اختياري)" />
+        </div>
+        <textarea id="rf-desc" rows="2" class="input-field" placeholder="وصف الوصفة..."></textarea>
+        <textarea id="rf-ingredients" rows="3" class="input-field" placeholder="المكونات (سطر لكل مكون)..."></textarea>
+        <textarea id="rf-steps" rows="3" class="input-field" placeholder="خطوات التحضير (سطر لكل خطوة)..."></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('recipe-form-modal')" class="btn-outline px-4 py-2 text-xs">إلغاء</button>
+          <button type="submit" class="btn-primary px-6 py-2 text-xs">حفظ الوصفة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="certificate-modal" class="fixed inset-0 z-[92] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full animate-fade">
+      <div id="printable-cert" class="cert-frame rounded-2xl p-8 md:p-10 text-center">
+        <div class="flex justify-center items-center gap-3 mb-3">
+          <div id="cert-nw-logo"></div>
+          <div class="text-right">
+            <div class="font-ui text-lg font-bold text-white leading-none">NightWing <span class="text-[#00a8ff]">Inc.</span></div>
+            <div class="text-[8px] tracking-[0.28em] text-slate-400 uppercase mt-0.5">BUILDING A SMARTER TOMORROW.</div>
+          </div>
+        </div>
+        <div class="font-editorial text-3xl font-bold text-[#d4af37] mt-4">TWO SPOONS</div>
+        <div class="text-[11px] uppercase tracking-[0.25em] text-slate-400 mt-1">Official Culinary Academy Certificate</div>
+        <div class="my-5 h-px bg-gradient-to-r from-transparent via-[#00a8ff]/60 to-transparent"></div>
+        <p class="text-sm text-slate-300">تشهد أكاديمية TWO SPOONS الخاصة التابعة لشركة NightWing Inc. بأن</p>
+        <h2 id="cert-user" class="font-ui text-4xl font-bold text-[#00a8ff] my-3">Night</h2>
+        <p class="text-sm text-slate-300">قد أتمّ بنجاح جميع متطلبات المستوى الطهوي</p>
+        <div id="cert-level" class="inline-block mt-3 px-6 py-2 rounded-full badge-gold font-editorial text-xl font-bold">The Beginner</div>
+        <div class="grid grid-cols-2 gap-4 mt-8 pt-5 border-t border-white/10 text-xs text-slate-400">
+          <div><div>تاريخ الإصدار</div><div id="cert-date" class="text-white font-semibold mt-1">2026-12-22</div></div>
+          <div><div>رقم الشهادة</div><div id="cert-id" class="text-[#00a8ff] font-mono font-semibold mt-1">NW-TS-001</div></div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-3 mt-4">
+        <button onclick="window.print()" class="btn-primary px-5 py-2 text-xs">طباعة الشهادة</button>
+        <button onclick="closeModal('certificate-modal')" class="btn-outline px-5 py-2 text-xs">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Cooking Mode -->
+  <div id="cooking-mode" class="fixed inset-0 z-[95] hidden bg-[var(--bg-primary)] flex-col">
+    <div class="px-4 md:px-8 py-4 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="badge-electric px-2.5 py-1 rounded-full text-xs font-bold shrink-0">Cooking Mode</span>
+        <h3 id="cm-title" class="font-bold text-base truncate">اسم الوصفة</h3>
+      </div>
+      <button onclick="closeCookingMode()" class="btn-outline px-3 py-1.5 text-xs">خروج</button>
+    </div>
+    <div class="w-full h-1.5 bg-white/10"><div id="cm-progress" class="h-full transition-all duration-300" style="width:0%;background:var(--accent);"></div></div>
+    <div class="flex-1 overflow-y-auto p-4 md:p-8 max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 flex flex-col justify-between gap-4">
+        <div id="cm-step-box" class="glass-card p-6 md:p-8 flex-1 flex flex-col justify-center"></div>
+        <div id="cm-nav" class="flex items-center justify-between gap-3"></div>
+      </div>
+      <div class="space-y-4">
+        <div class="glass-card p-5 text-center">
+          <div class="text-xs text-[var(--text-muted)] mb-1">مؤقت الطهي</div>
+          <div id="cm-timer-display" class="font-ui text-4xl font-bold text-[var(--accent)] my-2">05:00</div>
+          <div class="flex justify-center gap-2 mb-3">
+            <input id="cm-timer-min" type="number" min="1" max="180" value="5" class="input-field w-20 text-center py-1 text-xs" />
+            <button onclick="setTimerMinutes()" class="btn-outline px-3 py-1 text-xs">ضبط</button>
+          </div>
+          <div class="flex justify-center gap-2">
+            <button id="cm-timer-btn" onclick="toggleTimer()" class="btn-primary px-4 py-1.5 text-xs">تشغيل</button>
+            <button onclick="resetTimer()" class="btn-outline px-3 py-1.5 text-xs">إعادة</button>
+          </div>
+        </div>
+        <div class="glass-card p-5">
+          <h4 class="font-bold text-sm mb-3 text-[var(--accent)]">قائمة المكونات</h4>
+          <div id="cm-ingredients" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    function getNightWingLogo(size = 42) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="NightWing Inc. Emblem">
+          <defs>
+            <linearGradient id="nwGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <path d="M8 22L36 32L24 44L8 22Z" fill="url(#nwGrad)"/>
+          <path d="M72 22L44 32L56 44L72 22Z" fill="url(#nwGrad)"/>
+          <path d="M16 40L38 42L28 58L16 40Z" fill="#00a8ff" fill-opacity="0.85"/>
+          <path d="M64 40L42 42L52 58L64 40Z" fill="#00a8ff" fill-opacity="0.85"/>
+          <path d="M40 16L48 36L40 62L32 36L40 16Z" fill="#f8fafc"/>
+          <path d="M40 24L44 36L40 52L36 36L40 24Z" fill="#00a8ff"/>
+        </svg>
+      `;
+    }
+
+    const STORAGE_KEY = 'two_spoons_nw_v2';
+
+    const THEMES = [
+      { id: 'midnight', name: 'Midnight', label: 'هوية NightWing Inc.', swatch: '#0a1128', accent: '#00a8ff' },
+      { id: 'rosenoir', name: 'Rose Noir', label: 'وردي داكن فاخر', swatch: '#1a0a13', accent: '#e11d74' },
+      { id: 'forest',   name: 'Forest',   label: 'زمردي هادئ', swatch: '#091e14', accent: '#10b981' },
+      { id: 'golden',   name: 'Golden Hour', label: 'ذهبي دافئ', swatch: '#1c150a', accent: '#d4af37' },
+      { id: 'ocean',    name: 'Ocean',    label: 'أزرق محيطي', swatch: '#071a2b', accent: '#38bdf8' },
+      { id: 'monochrome', name: 'Monochrome', label: 'أحادي عصري', swatch: '#121215', accent: '#e2e8f0' }
+    ];
+
+    const LEVELS = [
+      { level: 1, name: 'The Beginner', ar: 'المبتدئ', minXP: 0 },
+      { level: 2, name: 'The Apprentice', ar: 'المتدرب', minXP: 100 },
+      { level: 3, name: 'The Cook', ar: 'الطاهي', minXP: 250 },
+      { level: 4, name: 'The Explorer', ar: 'المستكشف', minXP: 450 },
+      { level: 5, name: 'The Specialist', ar: 'المتخصص', minXP: 700 },
+      { level: 6, name: 'The Master Chef', ar: 'الشيف المحترف', minXP: 1000 },
+      { level: 7, name: 'The Legend', ar: 'الأسطورة', minXP: 1400 }
+    ];
+
+    const COUNTRIES = [
+      { id:'oman', name:'عُمان', en:'Oman', flag:'🇴🇲', region:'Arab World', lat:21.47, lon:55.97, intro:'مطبخ الأصالة والضيافة العُمانية، يجمع بين توابل طريق الحرير والزعفران والتمور.', dishes:[
+        { cat:'Main Course', title:'الشواء العُماني (Shuwa)', desc:'لحم متبّل ببهارات عُمانية يُطهى ببطء في التنور لساعات حتى يصبح طرياً كالزبدة.', prep:40, cook:180, diff:'متقدم' },
+        { cat:'Side Dish', title:'أرز عُماني بالزعفران (Omani Rice)', desc:'أرز بسمتي نثري معطّر بالهيل والقرفة وماء الورد العُماني.', prep:15, cook:25, diff:'سهل' },
+        { cat:'Dessert', title:'الحلوى العُمانية (Omani Halwa)', desc:'حلوى فاخرة من السكر والزعفران والهيل والسمن البلدي والمكسرات.', prep:15, cook:60, diff:'متوسط' }
+      ]},
+      { id:'saudi', name:'السعودية', en:'Saudi Arabia', flag:'🇸🇦', region:'Arab World', lat:23.88, lon:45.07, intro:'تنوع غني يعكس مناطق المملكة من نجد إلى الحجاز.', dishes:[
+        { cat:'Main Course', title:'كبسة لحم (Kabsa)', desc:'أرز متبل بالبهارات السعودية الكاملة مع اللحم الطري والزبيب.', prep:20, cook:60, diff:'متوسط' },
+        { cat:'Side Dish', title:'سلطة الدقوس (Daqoos)', desc:'صلصة طماطم حارة طازجة بالثوم والكزبرة والليمون.', prep:10, cook:5, diff:'سهل' },
+        { cat:'Dessert', title:'كليجا القصيم (Kleija)', desc:'فطائر قمح محشوة بدبس التمر والهيل والليمون الأسود.', prep:30, cook:20, diff:'متوسط' }
+      ]},
+      { id:'uae', name:'الإمارات', en:'United Arab Emirates', flag:'🇦🇪', region:'Arab World', lat:23.42, lon:53.84, intro:'مطبخ ساحلي وصحراوي متأثر بالتجارة البحرية والتوابل الدافئة.', dishes:[
+        { cat:'Main Course', title:'مجبوس دجاج (Machboos)', desc:'أرز مع اللومي والبهارات والدجاج المشوي.', prep:20, cook:45, diff:'متوسط' },
+        { cat:'Side Dish', title:'خبيص (Khabeesa)', desc:'طبق إماراتي تقليدي من الطحين المحمص والزعفران.', prep:10, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'لقيمات (Luqaimat)', desc:'كرات ذهبية مقرمشة تُسقى بدبس التمر والسمسم.', prep:20, cook:15, diff:'سهل' }
+      ]},
+      { id:'egypt', name:'مصر', en:'Egypt', flag:'🇪🇬', region:'Arab World', lat:26.82, lon:30.80, intro:'أحد أقدم مطابخ العالم بنكهات دافئة ومكونات بسيطة غنية.', dishes:[
+        { cat:'Main Course', title:'كشري مصري (Koshari)', desc:'طبق شعبي شهير من الأرز والعدس والمكرونة مع صلصة الطماطم والبصل المقرمش.', prep:25, cook:35, diff:'متوسط' },
+        { cat:'Side Dish', title:'ملوخية (Molokhia)', desc:'شوربة ملوخية خضراء بطشة الثوم والكزبرة.', prep:15, cook:15, diff:'سهل' },
+        { cat:'Dessert', title:'أم علي (Om Ali)', desc:'رقائق عجين مخبوزة بالحليب والقشطة والمكسرات.', prep:10, cook:25, diff:'سهل' }
+      ]},
+      { id:'morocco', name:'المغرب', en:'Morocco', flag:'🇲🇦', region:'Arab World', lat:31.79, lon:-7.09, intro:'سحر التوابل الدافئة حيث يلتقي الزعفران مع الفواكه المجففة.', dishes:[
+        { cat:'Main Course', title:'طاجين دجاج بالزيتون (Tagine)', desc:'دجاج مطهو ببطء مع الليمون المصيّر والزيتون الأخضر.', prep:20, cook:50, diff:'متوسط' },
+        { cat:'Side Dish', title:'زعلوك باذنجان (Zaalouk)', desc:'سلطة باذنجان مشوي بالطماطم والكمون.', prep:15, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'بسطيلة حلوة / كعب الغزال', desc:'حلويات مغربية أصيلة باللوز وماء الزهر.', prep:35, cook:20, diff:'متقدم' }
+      ]},
+      { id:'lebanon', name:'لبنان', en:'Lebanon', flag:'🇱🇧', region:'Arab World', lat:33.85, lon:35.86, intro:'جوهرة المزة الشرقية والمكونات الطازجة والأعشاب العطرية.', dishes:[
+        { cat:'Main Course', title:'كبة بالصينية (Kibbeh)', desc:'لحم مفروم مع البرغل والبهارات محشو بالصنوبر.', prep:30, cook:35, diff:'متقدم' },
+        { cat:'Side Dish', title:'تبولة (Tabbouleh)', desc:'سلطة بقدونس طازجة بالنعناع والطماطم والليمون.', prep:15, cook:0, diff:'سهل' },
+        { cat:'Dessert', title:'كنافة لبنانية (Knafeh)', desc:'كنافة بالجبن الساخن تُقدّم مع القطر والفستق.', prep:15, cook:25, diff:'متوسط' }
+      ]},
+      { id:'jordan', name:'الأردن', en:'Jordan', flag:'🇯🇴', region:'Arab World', lat:30.58, lon:36.23, intro:'مطبخ الكرم البدوي الأصيل بنكهة الجميد والسمن البلدي.', dishes:[
+        { cat:'Main Course', title:'منسف أردني (Mansaf)', desc:'لحم مطهو بلبن الجميد على خبز الشراك والأرز.', prep:30, cook:70, diff:'متقدم' },
+        { cat:'Side Dish', title:'فتوش (Fattoush)', desc:'سلطة شامية طازجة بالخبز المحمص والسماق.', prep:15, cook:5, diff:'سهل' },
+        { cat:'Dessert', title:'كنافة نابلسية (Kunafa)', desc:'شعيرية كنافة ناعمة بالجبن والقطر الدافئ.', prep:15, cook:25, diff:'متوسط' }
+      ]},
+      { id:'iraq', name:'العراق', en:'Iraq', flag:'🇮🇶', region:'Arab World', lat:33.22, lon:43.67, intro:'إرث بلاد الرافدين العريق في الشواء والمحاشي.', dishes:[
+        { cat:'Main Course', title:'مسگوف عراقي (Masgouf)', desc:'سمك نهري مشوي على نار الحطب بتتبيلة الليمون والكركم.', prep:20, cook:45, diff:'متوسط' },
+        { cat:'Side Dish', title:'دولمة عراقية (Dolma)', desc:'خضروات محشوة بالأرز والتوابل ودبس الرمان.', prep:40, cook:55, diff:'متقدم' },
+        { cat:'Dessert', title:'كليجة عراقية (Kleicha)', desc:'بسكويت عراقي تقليدي بالتمر والهيل.', prep:25, cook:20, diff:'سهل' }
+      ]},
+      { id:'tunisia', name:'تونس', en:'Tunisia', flag:'🇹🇳', region:'Arab World', lat:33.88, lon:9.53, intro:'مطبخ متوسطي حار غني بالهريسة وزيت الزيتون.', dishes:[
+        { cat:'Main Course', title:'كسكسي تونسي (Couscous)', desc:'كسكسي مع اللحم والخضار وصلصة الطماطم المتبلة.', prep:25, cook:55, diff:'متوسط' },
+        { cat:'Side Dish', title:'سلطة مشوية (Mechouia)', desc:'خضروات مشوية مهروسة بزيت الزيتون والتونة.', prep:15, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'بريك حلو / مقروض', desc:'مقروض سميد محشو بالتمر ومغمّس بالعسل.', prep:30, cook:20, diff:'متوسط' }
+      ]},
+      { id:'qatar', name:'قطر', en:'Qatar', flag:'🇶🇦', region:'Arab World', lat:25.35, lon:51.18, intro:'نكهات خليجية أصيلة بطابع بحري وعصري.', dishes:[
+        { cat:'Main Course', title:'مجبوس قطري', desc:'أرز متبل بالبهارات الخليجية مع الدجاج أو اللحم.', prep:20, cook:50, diff:'متوسط' },
+        { cat:'Side Dish', title:'هريس (Harees)', desc:'قمح مهروس مطهو ببطء مع اللحم والسمن.', prep:20, cook:90, diff:'متوسط' },
+        { cat:'Dessert', title:'بلاليط (Balaleet)', desc:'شعيرية حلوة بالزعفران والهيل مع بيض مقلي.', prep:10, cook:15, diff:'سهل' }
+      ]},
+      { id:'kuwait', name:'الكويت', en:'Kuwait', flag:'🇰🇼', region:'Arab World', lat:29.31, lon:47.48, intro:'مطبخ بحري غني بأسماك الخليج والأرز المعطر.', dishes:[
+        { cat:'Main Course', title:'مطبق زبيدي (Mutabbaq Zubaidi)', desc:'سمك زبيدي مقلي مع أرز بالبصل واللومي.', prep:25, cook:40, diff:'متقدم' },
+        { cat:'Side Dish', title:'مرقوق كويتي', desc:'خضروات مطهوة مع رقائق العجين.', prep:20, cook:40, diff:'متوسط' },
+        { cat:'Dessert', title:'قرص عقيلي (Gers Ogaily)', desc:'كيك كويتي فاخر بالزعفران والهيل والسمسم.', prep:15, cook:35, diff:'سهل' }
+      ]},
+      { id:'bahrain', name:'البحرين', en:'Bahrain', flag:'🇧🇭', region:'Arab World', lat:26.06, lon:50.55, intro:'تقاليد الضيافة والتمور والبهارات اللؤلؤية.', dishes:[
+        { cat:'Main Course', title:'قوزي بحريني (Qoozi)', desc:'أرز متبل مع لحم مشوي وحشو المكسرات.', prep:30, cook:80, diff:'متقدم' },
+        { cat:'Side Dish', title:'مضروبة', desc:'طبق أرز مهروس بالدجاج والأعشاب.', prep:15, cook:35, diff:'سهل' },
+        { cat:'Dessert', title:'حلوى شويطر البحرينية', desc:'حلوى تقليدية بالزعفران والمكسرات.', prep:15, cook:45, diff:'متوسط' }
+      ]},
+      { id:'yemen', name:'اليمن', en:'Yemen', flag:'🇾🇪', region:'Arab World', lat:15.55, lon:48.51, intro:'أرض التوابل والبن الفاخر والطبخ الفخاري.', dishes:[
+        { cat:'Main Course', title:'مندي لحم (Mandi)', desc:'أرز مدخن مع لحم طري مطهو بتتبيلة يمنية.', prep:25, cook:90, diff:'متوسط' },
+        { cat:'Side Dish', title:'سلتة (Saltah)', desc:'طبق حار يُقدم في الحجر مع الحلبة المخفوقة.', prep:20, cook:25, diff:'متوسط' },
+        { cat:'Dessert', title:'بنت الصحن (Bint Al-Sahn)', desc:'طبقات عجين رقيقة بالسمن والعسل وحبة البركة.', prep:30, cook:25, diff:'متوسط' }
+      ]},
+      { id:'algeria', name:'الجزائر', en:'Algeria', flag:'🇩🇿', region:'Arab World', lat:28.03, lon:1.65, intro:'مزيج متوسطي وأمازيغي غني بالنكهات.', dishes:[
+        { cat:'Main Course', title:'شخشوخة (Chakhchoukha)', desc:'رقائق خبز بمرق الطماطم والتوابل واللحم.', prep:25, cook:50, diff:'متوسط' },
+        { cat:'Side Dish', title:'بوراك جزائري (Bourek)', desc:'لفائف مقرمشة محشوة بالبطاطا واللحم.', prep:15, cook:15, diff:'سهل' },
+        { cat:'Dessert', title:'قلب اللوز (Kalbelouz)', desc:'حلوى سميد باللوز وماء الزهر.', prep:20, cook:40, diff:'سهل' }
+      ]},
+      { id:'syria', name:'سوريا', en:'Syria', flag:'🇸🇾', region:'Arab World', lat:34.80, lon:38.99, intro:'مدرسة الحلويات والمقبلات الشامية العريقة.', dishes:[
+        { cat:'Main Course', title:'فتة مكدوس / شاكيرية', desc:'لحم مطهو بلبن مطبوخ مع الأرز والشعيرية.', prep:20, cook:45, diff:'متوسط' },
+        { cat:'Side Dish', title:'متبل باذنجان', desc:'باذنجان مشوي بالطحينة والليمون.', prep:15, cook:15, diff:'سهل' },
+        { cat:'Dessert', title:'حلاوة الجبن', desc:'عجينة جبن ناعمة محشوة بالقشطة والفستق.', prep:20, cook:20, diff:'متوسط' }
+      ]},
+      { id:'palestine', name:'فلسطين', en:'Palestine', flag:'🇵🇸', region:'Arab World', lat:31.95, lon:35.23, intro:'مطبخ زيت الزيتون والزعتر والسماق.', dishes:[
+        { cat:'Main Course', title:'مسخن فلسطيني (Musakhan)', desc:'دجاج محمر بالسماق والبصل على خبز الطابون.', prep:25, cook:45, diff:'سهل' },
+        { cat:'Side Dish', title:'مقلوبة (Maqluba)', desc:'أرز وخضار مقلية تقلب في طبق التقديم.', prep:30, cook:45, diff:'متوسط' },
+        { cat:'Dessert', title:'كنافة نابلسية', desc:'أيقونة الحلويات الفلسطينية بالجبن العكاوي.', prep:15, cook:25, diff:'متوسط' }
+      ]},
+      { id:'libya', name:'ليبيا', en:'Libya', flag:'🇱🇾', region:'Arab World', lat:26.33, lon:17.22, intro:'نكهات شمال أفريقيا بلمسة البحر المتوسط.', dishes:[
+        { cat:'Main Course', title:'بازين ليبي (Bazeen)', desc:'عجينة شعير تقدم مع مرق اللحم والبطاطا.', prep:25, cook:55, diff:'متوسط' },
+        { cat:'Side Dish', title:'شربة ليبية', desc:'شوربة طماطم مع لسان العصفور والنعناع.', prep:10, cook:30, diff:'سهل' },
+        { cat:'Dessert', title:'عصيدة ليبية', desc:'حلوى دافئة بالزبدة والعسل أو الرب.', prep:15, cook:25, diff:'سهل' }
+      ]},
+      { id:'sudan', name:'السودان', en:'Sudan', flag:'🇸🇩', region:'Arab World', lat:12.86, lon:30.21, intro:'مطبخ النيل الغني بالبهارات الدافئة والفول السوداني.', dishes:[
+        { cat:'Main Course', title:'ملاح تقلية', desc:'يخنة غنية تقدم مع الكسرة أو العصيدة.', prep:20, cook:45, diff:'متوسط' },
+        { cat:'Side Dish', title:'سلطة دكوة', desc:'سلطة خضار طازجة بزبدة الفول السوداني والليمون.', prep:10, cook:0, diff:'سهل' },
+        { cat:'Dessert', title:'لقمة القاضي / قراصة حلوة', desc:'قراصة دافئة مع السكر والقرفة.', prep:15, cook:15, diff:'سهل' }
+      ]},
+      { id:'italy', name:'إيطاليا', en:'Italy', flag:'🇮🇹', region:'Europe', lat:41.87, lon:12.56, intro:'مطبخ الشغف والبساطة، حيث تتألق المكونات الطازجة.', dishes:[
+        { cat:'Main Course', title:'لازانيا بولونيز (Lasagna)', desc:'طبقات باستا مع صلصة اللحم الغنية والبيشاميل والموزاريلا.', prep:30, cook:45, diff:'متوسط' },
+        { cat:'Side Dish', title:'سلطة كابريزي (Caprese Salad)', desc:'طماطم طازجة وموزاريلا وريحان مع زيت زيتون بكر.', prep:10, cook:0, diff:'سهل' },
+        { cat:'Dessert', title:'تيراميسو (Tiramisu)', desc:'بسكويت مغمّس بالإسبريسو مع كريمة الماسكربوني والكاكاو.', prep:20, cook:5, diff:'سهل' }
+      ]},
+      { id:'france', name:'فرنسا', en:'France', flag:'🇫🇷', region:'Europe', lat:46.22, lon:2.21, intro:'عاصمة فنون الطهي الكلاسيكي والمخبوزات الراقية.', dishes:[
+        { cat:'Main Course', title:'كوك أو فان (Coq au Vin)', desc:'دجاج مطهو ببطء مع الأعشاب والفطر والخضار العطرية.', prep:25, cook:75, diff:'متقدم' },
+        { cat:'Side Dish', title:'راتاتوي (Ratatouille)', desc:'خضروات متوسطية مرتبة ومخبوزة بزيت الزيتون والأعشاب.', prep:20, cook:40, diff:'سهل' },
+        { cat:'Dessert', title:'كريم بروليه (Crème Brûlée)', desc:'كاسترد فانيليا حريري بطبقة سكر مكرمل مقرمش.', prep:15, cook:40, diff:'متوسط' }
+      ]},
+      { id:'germany', name:'ألمانيا', en:'Germany', flag:'🇩🇪', region:'Europe', lat:51.16, lon:10.45, intro:'أطباق دسمة دافئة ومخبوزات وكعك عالمي الشهرة.', dishes:[
+        { cat:'Main Course', title:'ساوربراتن (Sauerbraten)', desc:'لحم مشوي متبّل ومطهو ببطء بصلصة غنية.', prep:30, cook:120, diff:'متقدم' },
+        { cat:'Side Dish', title:'سلطة البطاطا الألمانية', desc:'بطاطا دافئة بالخردل والأعشاب والبصل.', prep:15, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'كعكة الغابة السوداء (Black Forest)', desc:'كيك شوكولاتة بالكريمة والكرز.', prep:35, cook:30, diff:'متقدم' }
+      ]},
+      { id:'uk', name:'المملكة المتحدة', en:'United Kingdom', flag:'🇬🇧', region:'Europe', lat:55.37, lon:-3.43, intro:'أطباق مريحة وتقاليد شاي العصر الفاخرة.', dishes:[
+        { cat:'Main Course', title:'فيش آند شيبس (Fish & Chips)', desc:'سمك مقرمش مع بطاطا ذهبية وصلصة التارتار.', prep:20, cook:20, diff:'متوسط' },
+        { cat:'Side Dish', title:'يوركشاير بودينغ (Yorkshire Pudding)', desc:'فطائر فرن منتفخة ومقرمشة.', prep:10, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'ستيكي توفي بودينغ', desc:'كيك تمر دافئ بصلصة التوفي.', prep:20, cook:35, diff:'متوسط' }
+      ]},
+      { id:'spain', name:'إسبانيا', en:'Spain', flag:'🇪🇸', region:'Europe', lat:40.46, lon:-3.74, intro:'مطبخ الألوان والزعفران وزيت الزيتون.', dishes:[
+        { cat:'Main Course', title:'باييلا (Paella)', desc:'أرز إسباني بالزعفران والمأكولات البحرية أو الدجاج.', prep:25, cook:35, diff:'متوسط' },
+        { cat:'Side Dish', title:'باتاتاس برافاس (Patatas Bravas)', desc:'بطاطا مقرمشة بصلصة طماطم مدخنة.', prep:10, cook:25, diff:'سهل' },
+        { cat:'Dessert', title:'تشوروز بالشوكولاتة (Churros)', desc:'عجين مقرمش بالقرفة والسكر مع شوكولاتة داكنة.', prep:15, cook:15, diff:'سهل' }
+      ]},
+      { id:'portugal', name:'البرتغال', en:'Portugal', flag:'🇵🇹', region:'Europe', lat:39.39, lon:-8.22, intro:'نكهات المحيط الأطلسي والمخبوزات الذهبية.', dishes:[
+        { cat:'Main Course', title:'دجاج بيري بيري (Piri Piri Chicken)', desc:'دجاج مشوي بتتبيلة الفلفل والليمون.', prep:20, cook:35, diff:'سهل' },
+        { cat:'Side Dish', title:'أرز بالطماطم (Arroz de Tomate)', desc:'أرز برتغالي طري بصلصة الطماطم والأعشاب.', prep:10, cook:25, diff:'سهل' },
+        { cat:'Dessert', title:'باستيل دي ناتا (Pastel de Nata)', desc:'تارت كاسترد برتغالي مقرمش بالقرفة.', prep:25, cook:20, diff:'متقدم' }
+      ]},
+      { id:'greece', name:'اليونان', en:'Greece', flag:'🇬🇷', region:'Europe', lat:39.07, lon:21.82, intro:'أصالة البحر المتوسط بالجبن الفيتا والأوريجانو.', dishes:[
+        { cat:'Main Course', title:'مسقعة يونانية (Moussaka)', desc:'طبقات باذنجان ولحم مفروم وبيشاميل مخبوزة.', prep:30, cook:45, diff:'متوسط' },
+        { cat:'Side Dish', title:'سلطة يونانية (Greek Salad)', desc:'خيار وطماطم وزيتون كالاماتا وجبن فيتا.', prep:10, cook:0, diff:'سهل' },
+        { cat:'Dessert', title:'لوكوماديس (Loukoumades)', desc:'كرات عجين مقلية بالعسل والقرفة.', prep:15, cook:15, diff:'سهل' }
+      ]},
+      { id:'switzerland', name:'سويسرا', en:'Switzerland', flag:'🇨🇭', region:'Europe', lat:46.81, lon:8.22, intro:'دقة الجبال السويسرية في الأجبان والشوكولاتة.', dishes:[
+        { cat:'Main Course', title:'زيوريخ جيشنيتزيلتس', desc:'شرائح لحم بصلصة الكريمة والفطر.', prep:20, cook:25, diff:'متوسط' },
+        { cat:'Side Dish', title:'روستي بطاطا (Rösti)', desc:'قرص بطاطا مبشورة مقرمش بالزبدة.', prep:15, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'موس شوكولاتة سويسرية', desc:'موس غني ناعم بشوكولاتة داكنة فاخرة.', prep:20, cook:5, diff:'سهل' }
+      ]},
+      { id:'netherlands', name:'هولندا', en:'Netherlands', flag:'🇳🇱', region:'Europe', lat:52.13, lon:5.29, intro:'بساطة ريفية دافئة وأجبان شهيرة.', dishes:[
+        { cat:'Main Course', title:'ستامبوت (Stamppot)', desc:'بطاطا مهروسة مع الخضروات الورقية.', prep:15, cook:30, diff:'سهل' },
+        { cat:'Side Dish', title:'كروكيت هولندي', desc:'كرات مقرمشة محشوة بكريمة غنية.', prep:25, cook:15, diff:'متوسط' },
+        { cat:'Dessert', title:'ستروبوافل (Stroopwafel)', desc:'وافل رقيق محشو بالكراميل.', prep:20, cook:15, diff:'متوسط' }
+      ]},
+      { id:'belgium', name:'بلجيكا', en:'Belgium', flag:'🇧🇪', region:'Europe', lat:50.50, lon:4.46, intro:'إتقان الشوكولاتة والوافل والبطاطا الذهبية.', dishes:[
+        { cat:'Main Course', title:'يخنة اللحم البلجيكية', desc:'لحم مطهو ببطء مع البصل والخردل.', prep:20, cook:90, diff:'متوسط' },
+        { cat:'Side Dish', title:'بطاطا مقلية بلجيكية', desc:'بطاطا مقلية على مرحلتين لقرمشة مثالية.', prep:15, cook:15, diff:'سهل' },
+        { cat:'Dessert', title:'وافل بلجيكي (Belgian Waffle)', desc:'وافل هش مع الشوكولاتة والتوت.', prep:15, cook:10, diff:'سهل' }
+      ]},
+      { id:'austria', name:'النمسا', en:'Austria', flag:'🇦🇹', region:'Europe', lat:47.51, lon:14.55, intro:'أناقة مقاهي فيينا وأطباقها الكلاسيكية.', dishes:[
+        { cat:'Main Course', title:'فينر شنيتزل (Wiener Schnitzel)', desc:'شرائح فيليه مغطاة بالبقسماط ومقلية بالزبدة.', prep:15, cook:15, diff:'سهل' },
+        { cat:'Side Dish', title:'سلطة البطاطا النمساوية', desc:'بطاطا بالخل والزيت والبصل الأحمر.', prep:10, cook:20, diff:'سهل' },
+        { cat:'Dessert', title:'أبل شترودل (Apple Strudel)', desc:'رقائق عجين مقرمشة بالتفاح والقرفة.', prep:25, cook:35, diff:'متوسط' }
+      ]},
+      { id:'sweden', name:'السويد', en:'Sweden', flag:'🇸🇪', region:'Europe', lat:60.12, lon:18.64, intro:'بساطة إسكندنافية دافئة وتقاليد فيكا.', dishes:[
+        { cat:'Main Course', title:'كرات اللحم السويدية (Köttbullar)', desc:'كرات لحم بصلصة الكريمة مع المربى.', prep:20, cook:25, diff:'سهل' },
+        { cat:'Side Dish', title:'بطاطا هاسلباك (Hasselback)', desc:'بطاطا مشرّحة ومخبوزة بالزبدة والثوم.', prep:10, cook:45, diff:'سهل' },
+        { cat:'Dessert', title:'لفائف القرفة (Kanelbullar)', desc:'فطائر قرفة وهيل ناعمة.', prep:35, cook:15, diff:'متوسط' }
+      ]},
+      { id:'norway', name:'النرويج', en:'Norway', flag:'🇳🇴', region:'Europe', lat:60.47, lon:8.46, intro:'نكهات المضايق البحرية النقية والأسماك الطازجة.', dishes:[
+        { cat:'Main Course', title:'سلمون مشوي بالأعشاب', desc:'سلمون نرويجي طازج بالشبت والليمون.', prep:10, cook:20, diff:'سهل' },
+        { cat:'Side Dish', title:'شوربة السمك النرويجية', desc:'شوربة كريمية خفيفة بالخضروات.', prep:15, cook:25, diff:'متوسط' },
+        { cat:'Dessert', title:'وافل نرويجي على شكل قلب', desc:'وافل طري يُقدم مع المربى والكريمة.', prep:15, cook:15, diff:'سهل' }
+      ]},
+      { id:'poland', name:'بولندا', en:'Poland', flag:'🇵🇱', region:'Europe', lat:51.91, lon:19.14, intro:'مطبخ منزلي دافئ ومعجنات محشوة شهيرة.', dishes:[
+        { cat:'Main Course', title:'بيروجي (Pierogi)', desc:'فطائر محشوة بالبطاطا والجبن أو الفطر.', prep:35, cook:20, diff:'متوسط' },
+        { cat:'Side Dish', title:'ميزيريا (Mizeria)', desc:'سلطة خيار بالكريمة الحامضة والشبت.', prep:10, cook:0, diff:'سهل' },
+        { cat:'Dessert', title:'سيرنيك (Sernik)', desc:'تشيزكيك بولندي تقليدي بالفانيليا.', prep:20, cook:50, diff:'متوسط' }
+      ]},
+      { id:'turkey', name:'تركيا', en:'Turkey', flag:'🇹🇷', region:'Europe', lat:38.96, lon:35.24, intro:'جسر النكهات بين الشرق والغرب.', dishes:[
+        { cat:'Main Course', title:'إسكندر كباب (Iskender Kebab)', desc:'شرائح لحم مشوية على خبز محمص بصلصة الطماطم والزبدة.', prep:20, cook:25, diff:'متوسط' },
+        { cat:'Side Dish', title:'بوريك بالجبن (Börek)', desc:'رقائق عجين محشوة بالجبن الأبيض والبقدونس.', prep:20, cook:30, diff:'سهل' },
+        { cat:'Dessert', title:'بقلاوة بالفستق (Baklava)', desc:'طبقات فيلو مقرمشة بالفستق العنتابي والقطر.', prep:30, cook:40, diff:'متقدم' }
+      ]},
+      { id:'usa', name:'الولايات المتحدة', en:'United States', flag:'🇺🇸', region:'North America', lat:37.09, lon:-95.71, intro:'مطبخ التنوع الكبير من الشواء إلى الفطائر الكلاسيكية.', dishes:[
+        { cat:'Main Course', title:'أضلاع مشوية أمريكية (BBQ Ribs)', desc:'أضلاع لحم متبّلة بصلصة باربيكيو مدخنة.', prep:20, cook:150, diff:'متوسط' },
+        { cat:'Side Dish', title:'ماك آند تشيز (Mac & Cheese)', desc:'مكرونة كريمية غنية بخليط الأجبان المخبوزة.', prep:15, cook:25, diff:'سهل' },
+        { cat:'Dessert', title:'فطيرة التفاح (Apple Pie)', desc:'عجينة زبدة هشة محشوة بالتفاح والقرفة.', prep:30, cook:45, diff:'متوسط' }
+      ]},
+      { id:'canada', name:'كندا', en:'Canada', flag:'🇨🇦', region:'North America', lat:56.13, lon:-106.34, intro:'نكهات شتوية دافئة وشراب القيقب الأصيل.', dishes:[
+        { cat:'Main Course', title:'بوتين كندي (Poutine)', desc:'بطاطا مقرمشة مع خثارة الجبن ومرق دافئ.', prep:15, cook:25, diff:'سهل' },
+        { cat:'Side Dish', title:'تارت مالحة مستوحاة من تورتيير', desc:'فطيرة جانبية متبلة بالأعشاب والبطاطا.', prep:25, cook:35, diff:'متوسط' },
+        { cat:'Dessert', title:'تارت الزبدة (Butter Tarts)', desc:'تارت كندي حلو بحشوة الزبدة وشراب القيقب.', prep:20, cook:20, diff:'سهل' }
+      ]},
+      { id:'mexico', name:'المكسيك', en:'Mexico', flag:'🇲🇽', region:'North America', lat:23.63, lon:-102.55, intro:'انفجار الألوان والنكهات بين الليمون والفلفل والذرة.', dishes:[
+        { cat:'Main Course', title:'تاكو (Tacos)', desc:'خبز تورتيلا دافئ محشو بالدجاج المتبّل والغواكامولي.', prep:15, cook:15, diff:'سهل' },
+        { cat:'Side Dish', title:'أرز مكسيكي (Mexican Rice)', desc:'أرز بالطماطم والثوم والكزبرة والكمون.', prep:10, cook:25, diff:'سهل' },
+        { cat:'Dessert', title:'كيك تريس ليتشيز (Tres Leches)', desc:'كيك إسفنجي مشرّب بثلاثة أنواع من الحليب.', prep:20, cook:30, diff:'متوسط' }
+      ]}
+    ];
+
+    function getCountryDishesAsRecipes() {
+      const list = [];
+      COUNTRIES.forEach(c => {
+        c.dishes.forEach((d, idx) => {
+          list.push({
+            id: `${c.id}-d${idx}`, title: d.title, country: c.id, category: d.cat,
+            difficulty: d.diff, prep: d.prep, cook: d.cook, addedBy: 'Together',
+            desc: d.desc,
+            background: `طبق تقليدي مميز من ${c.name} (${c.region}).`,
+            equipment: ['قدر أو مقلاة مناسبة', 'سكين ولوح تقطيع', 'أدوات تقليب'],
+            ingredients: [`مكونات ${d.title} الأساسية`, 'زيت زيتون أو زبدة', 'توابل وأعشاب طازجة حسب الوصفة التقليدية', 'ملح وفلفل'],
+            steps: [
+              `جهّز جميع مكونات ${d.title} وقطّعها بدقة.`,
+              'سخّن أداة الطهي على نار متوسطة وابدأ بتشويح المكونات العطرية.',
+              'أضف المكونات الرئيسية واتركها تنضج بالتدريج حسب الوقت المحدد.',
+              'قدّم الطبق ساخناً مع لمسة تزيين تبرز هويته الثقافية.'
+            ],
+            tips: 'استخدم مكونات طازجة للحصول على أعمق نكهة أصلية.',
+            alternatives: 'يمكن تعديل حدة التوابل حسب ذوقكما.',
+            mistakes: 'الاستعجال على حرارة مرتفعة أكثر من اللازم.',
+            image: '', favorites: [], notes: { Night: '', Nora: '' }
+          });
+        });
+      });
+      return list;
+    }
+
+    const ACHIEVEMENTS = [
+      { id:'first_bite', title:'First Bite', ar:'اللقمة الأولى', desc:'إكمال أول وصفة في وضع الطبخ', icon:'utensils' },
+      { id:'explorer', title:'Explorer', ar:'المستكشف', desc:'اكتشاف دولتين على الكرة الأرضية', icon:'globe' },
+      { id:'book_keeper', title:'Book Keeper', ar:'حافظ الكتاب', desc:'إضافة وصفة إلى كتاب الوصفات', icon:'book-marked' },
+      { id:'two_together', title:'Two Together', ar:'معاً دائماً', desc:'حفظ ذكرى طبخ أو جلسة مشتركة', icon:'heart' },
+      { id:'secret_seeker', title:'Secret Seeker', ar:'كاشف الأسرار', desc:'كشف الوصفة الغامضة (إنجاز مخفي)', icon:'sparkles' },
+      { id:'masterpiece', title:'Masterpiece', ar:'التحفة الفنية', desc:'الوصول إلى 200 نقطة XP', icon:'star' }
+    ];
+
+    function defaultState() {
+      return {
+        currentUser: null, currentView: 'dashboard', remember: true,
+        themes: {
+          Night: { preset: 'midnight', mode: 'dark', accent: '#00a8ff' },
+          Nora:  { preset: 'rosenoir', mode: 'dark', accent: '#e11d74' },
+          Our:   { preset: 'midnight', mode: 'dark', accent: '#00a8ff' }
+        },
+        activeScope: { Night: 'Night', Nora: 'Nora' },
+        customRecipes: [
+          {
+            id:'custom-1', title:'باستا بالكمأة على طريقتنا', country:'italy', category:'Main Course',
+            difficulty:'سهل', prep:10, cook:18, addedBy:'Together',
+            desc:'وصفة Night و Nora الخاصة لعشاء هادئ على ضوء الشموع.',
+            ingredients:['250 جم باستا فيتوتشيني', '1 كوب كريمة طبخ', 'جبن بارميزان مبشور', 'زيت كمأة'],
+            steps:['اسلق الباستا Al Dente.', 'سخّن الكريمة مع الزبدة وأضف الباستا.', 'أطفئ النار وأضف البارميزان وزيت الكمأة.'],
+            favorites:['Night','Nora'], notes:{ Night:'مثالية!', Nora:'أضفنا فطر طازج.' }, image:''
+          }
+        ],
+        memories: [
+          { id:'m-1', title:'أول أمسية إيطالية', date:'2026-12-10', recipe:'باستا بالكمأة', participants:'Night & Nora', desc:'طبخنا معاً في أجواء هادئة وكانت من أجمل الليالي.', rating:5, image:'' }
+        ],
+        inventory: [
+          { id:'i-1', name:'باستا فيتوتشيني', qty:500, unit:'جم', category:'حبوب', expiry:'2027-06-01', available:true },
+          { id:'i-2', name:'كريمة طبخ', qty:2, unit:'كوب', category:'ألبان', expiry:'2026-12-25', available:true },
+          { id:'i-3', name:'زعفران عُماني', qty:5, unit:'جم', category:'بهارات', expiry:'2028-01-01', available:true },
+          { id:'i-4', name:'أرز بسمتي', qty:2, unit:'كجم', category:'حبوب', expiry:'2027-12-01', available:true }
+        ],
+        users: {
+          Night: { xp:100, completed:['custom-1'], discovered:['oman','italy'], achievements:['first_bite','explorer'], awarded:['custom-1','d_oman','d_italy'], skills:{cooking:45,baking:25,prep:40,world:45,plating:30,creativity:35}, timeline:[{date:'2026-12-10', text:'بدء الرحلة الطهوية مع NightWing Inc.'}] },
+          Nora:  { xp:80,  completed:[], discovered:['italy','france'], achievements:['two_together','explorer'], awarded:['d_italy','d_france'], skills:{cooking:35,baking:50,prep:35,world:40,plating:45,creativity:50}, timeline:[{date:'2026-12-10', text:'حفظ أول ذكرى مشتركة'}] }
+        },
+        mystery: { cluesUnlocked: 1, revealed: false },
+        cookSession: { recipeId: 'oman-d0', assignments: {} },
+        weeklyDone: false
+      };
+    }
+
+    window.state = (() => {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) return { ...defaultState(), ...JSON.parse(r) }; } catch(e){}
+      return defaultState();
+    })();
+    window.saveState = function() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch(e){} };
+    const state = window.state;
+    const saveState = () => window.saveState();
+    function allRecipes() { return [...state.customRecipes, ...getCountryDishesAsRecipes()]; }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const d = document.createElement('div');
+      const sty = type === 'xp' ? 'border-[#d4af37]/50 bg-[#1a1406]/95 text-[#f8e3a3]' : type === 'error' ? 'border-rose-500/40 bg-rose-950/95 text-rose-200' : 'border-[#00a8ff]/40 bg-[#0a1128]/95 text-slate-100';
+      d.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 animate-fade ${sty}`;
+      d.innerHTML = `<i data-lucide="${type==='xp'?'sparkles':type==='error'?'alert-circle':'check-circle'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      c.appendChild(d); lucide.createIcons();
+      setTimeout(() => { d.style.opacity='0'; setTimeout(()=>d.remove(),250); }, 3200);
+    }
+
+    let confirmFn = null;
+    function openConfirm(t, m, fn) {
+      document.getElementById('confirm-title').textContent = t;
+      document.getElementById('confirm-msg').textContent = m;
+      confirmFn = fn;
+      openModal('confirm-modal');
+    }
+    document.getElementById('confirm-yes').onclick = () => { closeModal('confirm-modal'); if(confirmFn) confirmFn(); confirmFn=null; };
+    document.getElementById('confirm-no').onclick = () => { closeModal('confirm-modal'); confirmFn=null; };
+    function openModal(id) { const el=document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); lucide.createIcons(); }
+    function closeModal(id) { const el=document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+
+    function getThemeCfg() {
+      const u = state.currentUser || 'Night';
+      return state.themes[state.activeScope[u] || u] || state.themes.Night;
+    }
+    function applyTheme() {
+      const cfg = getThemeCfg();
+      document.documentElement.setAttribute('data-theme', cfg.preset);
+      document.documentElement.classList.toggle('light-mode', cfg.mode === 'light');
+      document.documentElement.style.setProperty('--accent', cfg.accent);
+      const t = THEMES.find(x => x.id === cfg.preset) || THEMES[0];
+      const lbl = document.getElementById('hdr-theme-label');
+      if (lbl) lbl.textContent = t.name;
+    }
+    function toggleLightDarkQuick() {
+      const sc = state.activeScope[state.currentUser] || state.currentUser;
+      state.themes[sc].mode = state.themes[sc].mode === 'dark' ? 'light' : 'dark';
+      saveState(); applyTheme(); showToast('تم تبديل الوضع الفاتح / الداكن');
+    }
+
+    function getLevel(xp) {
+      let cur = LEVELS[0];
+      for (const l of LEVELS) { if (xp >= l.minXP) cur = l; }
+      const next = LEVELS.find(l => l.level === cur.level + 1) || null;
+      return { cur, next };
+    }
+    function awardXP(amount, key, text) {
+      const u = state.users[state.currentUser];
+      if (!u || u.awarded.includes(key)) return;
+      u.awarded.push(key); u.xp += amount;
+      u.timeline.unshift({ date: new Date().toISOString().slice(0,10), text: `${text} (+${amount} XP)` });
+      if (u.xp >= 200 && !u.achievements.includes('masterpiece')) u.achievements.push('masterpiece');
+      saveState(); updateSidebarMeta(); showToast(`+${amount} XP — ${text}`, 'xp');
+    }
+    function unlockAch(id) {
+      const u = state.users[state.currentUser];
+      if (u && !u.achievements.includes(id)) {
+        u.achievements.push(id);
+        const a = ACHIEVEMENTS.find(x=>x.id===id);
+        if (a) showToast(`إنجاز جديد: ${a.ar} 🏆`, 'xp');
+        saveState();
+      }
+    }
+
+    function quickFill(n) { document.getElementById('login-username').value = n; }
+    document.getElementById('toggle-pw').onclick = () => {
+      const i = document.getElementById('login-password'); i.type = i.type === 'password' ? 'text' : 'password';
+    };
+
+    window.enterApp = function() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      applyTheme(); updateSidebarMeta(); navigateTo(state.currentView || 'dashboard');
+    };
+    window.showLoginScreen = function() {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    };
+    const enterApp = () => window.enterApp();
+
+    function switchUserQuick() {
+      state.currentUser = state.currentUser === 'Night' ? 'Nora' : 'Night';
+      saveState(); applyTheme(); updateSidebarMeta(); navigateTo(state.currentView);
+      showToast(`تم التبديل إلى ${state.currentUser}`);
+    }
+    function updateSidebarMeta() {
+      if (!state.currentUser) return;
+      const u = state.users[state.currentUser];
+      document.getElementById('sb-avatar').textContent = state.currentUser[0];
+      document.getElementById('sb-user').textContent = state.currentUser;
+      document.getElementById('sb-level').textContent = getLevel(u.xp).cur.name;
+      document.getElementById('sb-xp').textContent = `${u.xp} XP`;
+      document.getElementById('sb-switch-name').textContent = state.currentUser === 'Night' ? 'Nora' : 'Night';
+    }
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+
+    let activeGlobeCleanup = null;
+    const TITLES = {
+      dashboard: ['لوحة التحكم', 'A Private Culinary Experience by NightWing Inc.'],
+      globe: ['حول العالم — 3D Interactive Globe', 'اختر أي دولة من الكرة الأرضية لاستكشاف مطبخها'],
+      cookbook: ['كتاب الوصفات', 'موسوعة الطبخ المشتركة بين Night و Nora'],
+      cooktogether: ['نطبخ معاً — Cook Together', 'توزيع خطوات الوصفة والطهي كفريق واحد'],
+      memories: ['ذكرياتنا', 'أرشيف اللحظات والأطباق المشتركة'],
+      inventory: ['مخزون المطبخ', 'إدارة المكونات واقتراحات الوصفات'],
+      mystery: ['الوصفة الغامضة', 'اكتشف طبق الأسبوع عبر التلميحات'],
+      passport: ['جواز التذوق', 'أختام الدول المكتشفة معاً'],
+      journey: ['الرحلة الطهوية', 'المستويات، المهارات، الإنجازات، والشهادات'],
+      themes: ['استوديو المظهر', 'خصّص مظهرك بشكل مستقل أو مشترك'],
+      about: ['عن NightWing Inc.', 'BUILDING A SMARTER TOMORROW.']
+    };
+
+    function navigateTo(view) {
+      if (activeGlobeCleanup) { activeGlobeCleanup(); activeGlobeCleanup = null; }
+      state.currentView = view; saveState(); toggleMobileSidebar(false);
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      const [t, s] = TITLES[view] || TITLES.dashboard;
+      document.getElementById('page-title').textContent = t;
+      document.getElementById('page-subtitle').textContent = s;
+      const el = document.getElementById('main-content');
+      el.innerHTML = '';
+      if (view === 'dashboard') renderDashboard(el);
+      else if (view === 'globe') renderGlobeView(el);
+      else if (view === 'cookbook') renderCookbook(el);
+      else if (view === 'cooktogether') renderCookTogether(el);
+      else if (view === 'memories') renderMemories(el);
+      else if (view === 'inventory') renderInventory(el);
+      else if (view === 'mystery') renderMystery(el);
+      else if (view === 'passport') renderPassport(el);
+      else if (view === 'journey') renderJourney(el);
+      else if (view === 'themes') renderThemes(el);
+      else if (view === 'about') renderAbout(el);
+      lucide.createIcons();
+    }
+
+    function renderDashboard(el) {
+      const u = state.users[state.currentUser];
+      const { cur, next } = getLevel(u.xp);
+      const pct = next ? Math.min(100, Math.round(((u.xp - cur.minXP) / (next.minXP - cur.minXP)) * 100)) : 100;
+      const sharedCountries = new Set([...state.users.Night.discovered, ...state.users.Nora.discovered]).size;
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="glass-card p-6 md:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="max-w-xl">
+              <span class="badge-electric inline-flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full mb-3 font-ui">
+                NightWing Inc. • Private Culinary Academy
+              </span>
+              <h1 class="font-ui text-2xl md:text-3xl font-bold">مرحباً بعودتك، <span class="text-[var(--accent)]">${state.currentUser}</span></h1>
+              <p class="text-sm text-[var(--text-secondary)] mt-2">المستوى الحالي: <strong class="text-[#d4af37]">${cur.name} (${cur.ar})</strong> — مجموع نقاطك <strong>${u.xp} XP</strong>. جميع الوصفات مفتوحة دون أي قيود.</p>
+              <div class="mt-4 max-w-md">
+                <div class="flex justify-between text-xs text-[var(--text-muted)] mb-1"><span>التقدم للمستوى القادم</span><span>${pct}%</span></div>
+                <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full" style="width:${pct}%;background:var(--accent);"></div></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigateTo('globe')" class="btn-primary px-5 py-2.5 text-sm flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4"></i> افتح الكرة الأرضية 3D</button>
+              <button onclick="navigateTo('cooktogether')" class="btn-gold px-5 py-2.5 text-sm flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> نطبخ معاً</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card p-4"><div class="text-xs text-[var(--text-muted)]">دول على الكرة الأرضية</div><div class="font-ui text-2xl font-bold mt-1 text-[var(--accent)]">${COUNTRIES.length}</div></div>
+            <div class="glass-card p-4"><div class="text-xs text-[var(--text-muted)]">دول مكتشفة معاً</div><div class="font-ui text-2xl font-bold mt-1">${sharedCountries}</div></div>
+            <div class="glass-card p-4"><div class="text-xs text-[var(--text-muted)]">إجمالي الوصفات</div><div class="font-ui text-2xl font-bold mt-1">${allRecipes().length}</div></div>
+            <div class="glass-card p-4"><div class="text-xs text-[var(--text-muted)]">ذكرياتنا المحفوظة</div><div class="font-ui text-2xl font-bold mt-1 text-[#d4af37]">${state.memories.length}</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="glass-card p-5 lg:col-span-2 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-bold flex items-center gap-2"><i data-lucide="trophy" class="w-4 h-4 text-[#d4af37]"></i> تحدي الأسبوع المشترك</h3>
+                  <span class="badge-gold text-xs px-2.5 py-0.5 rounded-full">${state.weeklyDone ? 'مكتمل ✅' : '+100 XP'}</span>
+                </div>
+                <p class="text-sm text-[var(--text-secondary)]">جرّبا معاً طبقاً رئيسياً وحلوى من دولتين مختلفتين عبر الكرة الأرضية التفاعلية.</p>
+              </div>
+              <button onclick="if(!state.weeklyDone){state.weeklyDone=true;awardXP(100,'weekly_1','إكمال تحدي الأسبوع');navigateTo('dashboard');}" class="mt-4 self-start ${state.weeklyDone?'btn-outline opacity-60':'btn-primary'} px-4 py-2 text-xs">
+                ${state.weeklyDone ? 'تم الإنجاز' : 'تحديد التحدي كمكتمل'}
+              </button>
+            </div>
+            <div class="glass-card p-5">
+              <h3 class="font-bold mb-2">اختيار سريع لدول مميزة</h3>
+              <div class="flex flex-wrap gap-2">
+                ${['oman','italy','france','germany','usa','mexico'].map(id => {
+                  const c = COUNTRIES.find(x=>x.id===id);
+                  return `<button onclick="openCountryProfile('${id}')" class="btn-outline px-3 py-1.5 text-xs">${c.flag} ${c.name}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGlobeView(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="glass-card p-3 md:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <i data-lucide="search" class="w-4 h-4 text-[var(--accent)]"></i>
+              <input id="globe-search" list="countries-datalist" class="input-field py-2 text-xs" placeholder="ابحث عن دولة للانتقال إليها (مثال: Oman, Italy, France)..." />
+              <datalist id="countries-datalist">
+                ${COUNTRIES.map(c => `<option value="${c.en}">${c.flag} ${c.name} — ${c.region}</option>`).join('')}
+              </datalist>
+              <button onclick="searchGlobeCountry()" class="btn-primary px-4 py-2 text-xs shrink-0">انتقال</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="globe-autorotate-btn" onclick="toggleGlobeAutoRotate()" class="btn-outline px-3 py-2 text-xs">إيقاف الدوران</button>
+              <button onclick="zoomGlobe(-0.4)" class="btn-outline px-3 py-2 text-xs">+</button>
+              <button onclick="zoomGlobe(0.4)" class="btn-outline px-3 py-2 text-xs">−</button>
+            </div>
+          </div>
+
+          <div class="relative glass-card overflow-hidden" style="height: 520px; background: radial-gradient(circle at center, #07142e 0%, #020617 75%);">
+            <div id="globe-container" class="w-full h-full"></div>
+            <div id="globe-tooltip" class="hidden absolute pointer-events-none z-20 px-3 py-1.5 rounded-lg bg-[#020617]/90 border border-[#00a8ff]/50 text-xs font-semibold text-white shadow-xl"></div>
+            <div class="absolute bottom-3 right-3 z-10 text-[11px] bg-black/55 backdrop-blur px-3 py-1.5 rounded-full border border-white/10 text-slate-300">
+              اسحب للتدوير • استخدم عجلة الفأرة للتكبير • اضغط على أي نقطة زرقاء لفتح ملف الدولة
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${COUNTRIES.map(c => `<button onclick="openCountryProfile('${c.id}')" class="btn-outline px-2.5 py-1 text-[11px]">${c.flag} ${c.name}</button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      initThreeGlobe();
+    }
+
+    let globeAutoRotate = true, globeCamera = null, globeGroup = null;
+    function toggleGlobeAutoRotate() {
+      globeAutoRotate = !globeAutoRotate;
+      const btn = document.getElementById('globe-autorotate-btn');
+      if (btn) btn.textContent = globeAutoRotate ? 'إيقاف الدوران' : 'تشغيل الدوران';
+    }
+    function zoomGlobe(delta) {
+      if (!globeCamera) return;
+      globeCamera.position.z = Math.max(2.2, Math.min(5.2, globeCamera.position.z + delta));
+    }
+    function searchGlobeCountry() {
+      const q = (document.getElementById('globe-search').value || '').trim().toLowerCase();
+      const found = COUNTRIES.find(c => c.en.toLowerCase() === q || c.name.includes(q) || c.id === q);
+      if (found) {
+        openCountryProfile(found.id);
+      } else {
+        showToast('لم يتم العثور على الدولة. جرّب اختيارها من القائمة.', 'error');
+      }
+    }
+
+    function latLonToVec3(lat, lon, r) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      return new THREE.Vector3(
+        -(r * Math.sin(phi) * Math.cos(theta)),
+        r * Math.cos(phi),
+        r * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    function initThreeGlobe() {
+      const container = document.getElementById('globe-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 520;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.z = 3.2;
+      globeCamera = camera;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = [];
+      for (let i = 0; i < 650; i++) {
+        starPos.push((Math.random()-0.5)*30, (Math.random()-0.5)*30, (Math.random()-0.5)*30);
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.04 })));
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const dLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+      dLight.position.set(5, 3, 5);
+      scene.add(dLight);
+
+      const group = new THREE.Group();
+      scene.add(group);
+      globeGroup = group;
+
+      const radius = 1.22;
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 48, 48),
+        new THREE.MeshPhongMaterial({ color: 0x06142e, emissive: 0x020817, shininess: 35, specular: 0x00a8ff })
+      );
+      group.add(sphere);
+
+      const wire = new THREE.Mesh(
+        new THREE.SphereGeometry(radius + 0.008, 28, 18),
+        new THREE.MeshBasicMaterial({ color: 0x00a8ff, wireframe: true, transparent: true, opacity: 0.14 })
+      );
+      group.add(wire);
+
+      const atmo = new THREE.Mesh(
+        new THREE.SphereGeometry(radius + 0.08, 40, 40),
+        new THREE.MeshBasicMaterial({ color: 0x00a8ff, transparent: true, opacity: 0.1, side: THREE.BackSide })
+      );
+      group.add(atmo);
+
+      const markers = [];
+      const markerGeo = new THREE.SphereGeometry(0.036, 16, 16);
+      COUNTRIES.forEach(c => {
+        const isDisc = state.users[state.currentUser].discovered.includes(c.id);
+        const mat = new THREE.MeshBasicMaterial({ color: isDisc ? 0xd4af37 : 0x00a8ff });
+        const m = new THREE.Mesh(markerGeo, mat);
+        m.position.copy(latLonToVec3(c.lat, c.lon, radius + 0.025));
+        m.userData = c;
+        group.add(m);
+        markers.push(m);
+      });
+
+      group.rotation.y = -2.2;
+      group.rotation.x = 0.35;
+
+      let isDragging = false, prevX = 0, prevY = 0;
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      const tooltip = document.getElementById('globe-tooltip');
+
+      const onDown = (e) => { isDragging = true; prevX = e.clientX || (e.touches && e.touches[0].clientX) || 0; prevY = e.clientY || (e.touches && e.touches[0].clientY) || 0; };
+      const onUp = () => { isDragging = false; };
+      const onMove = (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const cx = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+        const cy = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+        if (isDragging) {
+          group.rotation.y += (cx - prevX) * 0.006;
+          group.rotation.x = Math.max(-1.2, Math.min(1.2, group.rotation.x + (cy - prevY) * 0.006));
+          prevX = cx; prevY = cy;
+        }
+        mouse.x = ((cx - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((cy - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(markers);
+        if (hits.length > 0) {
+          const c = hits[0].object.userData;
+          tooltip.classList.remove('hidden');
+          tooltip.style.left = (cx - rect.left + 12) + 'px';
+          tooltip.style.top = (cy - rect.top - 10) + 'px';
+          tooltip.textContent = `${c.flag} ${c.name} (${c.en})`;
+          renderer.domElement.style.cursor = 'pointer';
+        } else {
+          tooltip.classList.add('hidden');
+          renderer.domElement.style.cursor = isDragging ? 'grabbing' : 'grab';
+        }
+      };
+      const onClick = (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(markers);
+        if (hits.length > 0) openCountryProfile(hits[0].object.userData.id);
+      };
+      const onWheel = (e) => { e.preventDefault(); zoomGlobe(e.deltaY * 0.0012); };
+
+      renderer.domElement.addEventListener('mousedown', onDown);
+      window.addEventListener('mouseup', onUp);
+      renderer.domElement.addEventListener('mousemove', onMove);
+      renderer.domElement.addEventListener('click', onClick);
+      renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
+      renderer.domElement.addEventListener('touchstart', onDown, { passive: true });
+      renderer.domElement.addEventListener('touchmove', onMove, { passive: true });
+      renderer.domElement.addEventListener('touchend', onUp);
+
+      let rafId = null;
+      const animate = () => {
+        rafId = requestAnimationFrame(animate);
+        if (globeAutoRotate && !isDragging) group.rotation.y += 0.0018;
+        renderer.render(scene, camera);
+      };
+      animate();
+
+      const onResize = () => {
+        const w = container.clientWidth || 800;
+        const h = container.clientHeight || 520;
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', onResize);
+
+      activeGlobeCleanup = () => {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('resize', onResize);
+        renderer.dispose();
+      };
+    }
+
+    function openCountryProfile(countryId) {
+      const c = COUNTRIES.find(x => x.id === countryId);
+      if (!c) return;
+      const body = document.getElementById('country-modal-body');
+      body.innerHTML = `
+        <button onclick="closeModal('country-modal')" class="absolute top-4 left-4 p-2 rounded-full bg-black/50 text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="flex items-center gap-4 mb-4">
+          <div class="text-5xl">${c.flag}</div>
+          <div>
+            <span class="badge-electric text-[10px] px-2.5 py-0.5 rounded-full font-ui">${c.region}</span>
+            <h2 class="font-ui text-2xl md:text-3xl font-bold mt-1">${c.name} <span class="text-base font-normal text-[var(--text-muted)]">${c.en}</span></h2>
+          </div>
+        </div>
+        <p class="text-sm text-[var(--text-secondary)] mb-6">${c.intro}</p>
+
+        <h3 class="font-bold text-sm text-[var(--accent)] mb-3">الأطباق المميزة الثلاثة (Main Course • Side Dish • Dessert)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${c.dishes.map((d, idx) => `
+            <div class="p-4 rounded-xl bg-white/5 border border-[var(--border-subtle)] flex flex-col justify-between">
+              <div>
+                <span class="badge-gold text-[10px] px-2 py-0.5 rounded-full font-ui">${d.cat}</span>
+                <h4 class="font-editorial text-lg font-bold mt-2">${d.title}</h4>
+                <p class="text-xs text-[var(--text-secondary)] mt-1.5">${d.desc}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                <span class="text-[var(--text-muted)]">⏱ ${d.prep + d.cook} د • ${d.diff}</span>
+                <button onclick="closeModal('country-modal'); openRecipeModal('${c.id}-d${idx}')" class="text-[var(--accent)] font-bold hover:underline cursor-pointer">فتح الوصفة ←</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      openModal('country-modal');
+    }
+
+    let cbSearch = '';
+    function renderCookbook(el) {
+      const list = allRecipes().filter(r => !cbSearch || r.title.toLowerCase().includes(cbSearch.toLowerCase()));
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <input value="${cbSearch}" oninput="cbSearch=this.value; renderCookbook(document.getElementById('main-content')); lucide.createIcons();" class="input-field max-w-xs" placeholder="ابحث في كل الوصفات (${allRecipes().length})..." />
+            <button onclick="openRecipeForm()" class="btn-primary px-5 py-2 text-xs flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> إضافة وصفة جديدة</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.slice(0, 24).map(r => {
+              const c = COUNTRIES.find(x => x.id === r.country) || { flag:'🌍', name:'عالمي' };
+              return `
+                <div class="glass-card p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] mb-2">
+                      <span class="badge-electric px-2 py-0.5 rounded-full">${c.flag} ${c.name}</span>
+                      <span class="text-[var(--text-muted)]">${r.category}</span>
+                    </div>
+                    <h4 class="font-editorial text-lg font-bold">${r.title}</h4>
+                    <p class="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">${r.desc||''}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                    <span class="text-[10px] text-[#d4af37]">${r.addedBy === 'Together' ? 'Added together' : 'Added by '+r.addedBy}</span>
+                    <button onclick="openRecipeModal('${r.id}')" class="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer">التفاصيل ←</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openRecipeForm() {
+      document.getElementById('rf-country').innerHTML = COUNTRIES.map(c => `<option value="${c.id}">${c.flag} ${c.name}</option>`).join('');
+      document.getElementById('recipe-form').reset();
+      document.getElementById('rf-id').value = '';
+      document.getElementById('rf-addedBy').value = state.currentUser;
+      openModal('recipe-form-modal');
+    }
+    document.getElementById('recipe-form').onsubmit = (e) => {
+      e.preventDefault();
+      const id = 'custom-' + Date.now();
+      const r = {
+        id, title: document.getElementById('rf-title').value.trim(),
+        country: document.getElementById('rf-country').value,
+        category: document.getElementById('rf-category').value,
+        difficulty: document.getElementById('rf-difficulty').value,
+        prep: parseInt(document.getElementById('rf-prep').value)||15,
+        cook: parseInt(document.getElementById('rf-cook').value)||25,
+        addedBy: document.getElementById('rf-addedBy').value,
+        image: document.getElementById('rf-image').value.trim(),
+        desc: document.getElementById('rf-desc').value.trim(),
+        ingredients: document.getElementById('rf-ingredients').value.split('\n').filter(Boolean),
+        steps: document.getElementById('rf-steps').value.split('\n').filter(Boolean),
+        favorites: [], notes: { Night:'', Nora:'' }
+      };
+      state.customRecipes.unshift(r);
+      awardXP(75, 'add_'+id, `إضافة وصفة: ${r.title}`);
+      unlockAch('book_keeper');
+      saveState(); closeModal('recipe-form-modal'); navigateTo('cookbook');
+    };
+
+    function openRecipeModal(id) {
+      const r = allRecipes().find(x => x.id === id);
+      if (!r) return;
+      const c = COUNTRIES.find(x => x.id === r.country) || { flag:'🌍', name:'عالمي' };
+      document.getElementById('recipe-modal-body').innerHTML = `
+        <button onclick="closeModal('recipe-modal')" class="absolute top-4 left-4 p-2 rounded-full bg-black/50 text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="badge-electric text-xs px-2.5 py-0.5 rounded-full">${c.flag} ${c.name}</span>
+          <span class="badge-gold text-xs px-2.5 py-0.5 rounded-full">${r.category}</span>
+          <span class="text-xs text-[var(--text-muted)]">${r.difficulty} • ${r.prep+r.cook} د</span>
+        </div>
+        <h2 class="font-editorial text-2xl md:text-3xl font-bold">${r.title}</h2>
+        <p class="text-sm text-[var(--text-secondary)] mt-2">${r.desc||''}</p>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button onclick="closeModal('recipe-modal'); launchCookingMode('${r.id}')" class="btn-primary px-5 py-2 text-xs">بدء وضع الطبخ</button>
+          <button onclick="closeModal('recipe-modal'); state.cookSession.recipeId='${r.id}'; navigateTo('cooktogether')" class="btn-gold px-5 py-2 text-xs">نطبخ معاً</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-5 border-t border-white/10">
+          <div><h4 class="font-bold text-[var(--accent)] mb-2 text-sm">المكونات</h4><ul class="space-y-1 text-sm text-[var(--text-secondary)] list-disc list-inside">${(r.ingredients||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div>
+          <div><h4 class="font-bold text-[var(--accent)] mb-2 text-sm">الخطوات</h4><ol class="space-y-1.5 text-sm text-[var(--text-secondary)] list-decimal list-inside">${(r.steps||[]).map(s=>`<li>${s}</li>`).join('')}</ol></div>
+        </div>
+      `;
+      openModal('recipe-modal');
+    }
+
+    function renderCookTogether(el) {
+      const r = allRecipes().find(x => x.id === state.cookSession.recipeId) || allRecipes()[0];
+      el.innerHTML = `
+        <div class="space-y-6 max-w-4xl mx-auto">
+          <div class="glass-card p-6">
+            <h3 class="font-bold text-lg mb-2 flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-[var(--accent)]"></i> جلسة طبخ مشتركة (Night & Nora)</h3>
+            <p class="text-xs text-[var(--text-secondary)] mb-4">اختر وصفة ووزّع الخطوات بينكما لتحضيرها كفريق واحد.</p>
+            <select onchange="state.cookSession.recipeId=this.value; state.cookSession.assignments={}; saveState(); navigateTo('cooktogether')" class="input-field max-w-md">
+              ${allRecipes().slice(0,25).map(x => `<option value="${x.id}" ${x.id===r.id?'selected':''}>${x.title}</option>`).join('')}
+            </select>
+          </div>
+          <div class="glass-card p-6 space-y-3">
+            <h4 class="font-bold text-[var(--accent)]">توزيع خطوات: ${r.title}</h4>
+            ${(r.steps||[]).map((s, idx) => {
+              const who = state.cookSession.assignments[idx] || (idx % 2 === 0 ? 'Night' : 'Nora');
+              return `
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span class="text-sm">${idx+1}. ${s}</span>
+                  <button onclick="state.cookSession.assignments[${idx}]='${who==='Night'?'Nora':'Night'}'; saveState(); navigateTo('cooktogether')" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${who==='Night'?'badge-electric':'badge-gold'}">${who}</button>
+                </div>
+              `;
+            }).join('')}
+            <div class="pt-3 flex justify-end">
+              <button onclick="unlockAch('two_together'); state.memories.unshift({id:'m-'+Date.now(), title:'جلسة طبخ: ${r.title}', date:new Date().toISOString().slice(0,10), recipe:'${r.title}', participants:'Night & Nora', desc:'حضرنا هذه الوصفة معاً في جلسة Cook Together!', rating:5}); saveState(); showToast('تم حفظ الجلسة في ذكرياتنا ❤️','xp');" class="btn-gold px-5 py-2 text-xs">إنهاء وحفظ في ذكرياتنا</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemories(el) {
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.memories.map(m => `
+              <div class="glass-card p-5">
+                <div class="text-[11px] font-mono text-[var(--accent)]">${m.date} • ${m.participants}</div>
+                <h4 class="font-bold text-lg mt-1">${m.title}</h4>
+                <p class="text-xs text-[var(--text-secondary)] mt-2">${m.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInventory(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <form onsubmit="event.preventDefault(); state.inventory.unshift({id:'i-'+Date.now(),name:document.getElementById('iv-n').value,qty:1,unit:'قطعة',category:'عام',available:true}); saveState(); navigateTo('inventory'); showToast('تمت الإضافة');" class="glass-card p-4 flex gap-2">
+            <input id="iv-n" required class="input-field" placeholder="أضف مكوناً جديداً..." />
+            <button class="btn-primary px-5 py-2 text-xs">إضافة</button>
+          </form>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${state.inventory.map(i => `
+              <div class="glass-card p-4 flex items-center justify-between">
+                <div><div class="font-bold text-sm">${i.name}</div><div class="text-xs text-[var(--text-muted)]">${i.qty} ${i.unit} • ${i.category}</div></div>
+                <button onclick="state.inventory=state.inventory.filter(x=>x.id!=='${i.id}'); saveState(); navigateTo('inventory');" class="text-rose-400 text-xs cursor-pointer">حذف</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMystery(el) {
+      const clues = ['طبق إيطالي كلاسيكي بارد بدون فرن.', 'يعتمد على الإسبريسو القوي وجبن الماسكربوني.', 'معنى اسمه "ارفعني للأعلى".'];
+      el.innerHTML = `
+        <div class="max-w-2xl mx-auto glass-card p-8 text-center space-y-4">
+          <h2 class="font-ui text-2xl font-bold">الوصفة الغامضة للأسبوع</h2>
+          <div class="space-y-2 text-right">
+            ${clues.map((c,i) => `<div class="p-3 rounded-xl border ${i<state.mystery.cluesUnlocked?'border-[var(--accent)] bg-[var(--accent-soft)]':'border-white/10 opacity-40'} text-sm">${i<state.mystery.cluesUnlocked?c:'تلميح مخفي'}</div>`).join('')}
+          </div>
+          <div class="flex justify-center gap-3 pt-2">
+            ${state.mystery.cluesUnlocked<3?`<button onclick="state.mystery.cluesUnlocked++;saveState();navigateTo('mystery')" class="btn-outline px-4 py-2 text-xs">تلميح إضافي</button>`:''}
+            <button onclick="state.mystery.revealed=true;unlockAch('secret_seeker');awardXP(40,'mys_1','كشف الوصفة الغامضة');navigateTo('mystery')" class="btn-gold px-5 py-2 text-xs">كشف الوصفة</button>
+          </div>
+          ${state.mystery.revealed?`<div class="mt-4 p-4 rounded-xl bg-white/5 border border-[#d4af37]/40"><div class="font-editorial text-xl font-bold text-[#d4af37]">تيراميسو إيطالي (Tiramisu)</div><button onclick="openRecipeModal('italy-d2')" class="mt-2 text-xs text-[var(--accent)] underline cursor-pointer">فتح الوصفة الكاملة</button></div>`:''}
+        </div>
+      `;
+    }
+
+    function renderPassport(el) {
+      const shared = new Set([...state.users.Night.discovered, ...state.users.Nora.discovered]);
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="glass-card p-5"><h3 class="font-bold">جواز التذوق: ${shared.size} / ${COUNTRIES.length} دولة مكتشفة معاً</h3></div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            ${COUNTRIES.map(c => {
+              const d = shared.has(c.id);
+              return `<div onclick="openCountryProfile('${c.id}')" class="glass-card p-3 text-center cursor-pointer ${d?'':'opacity-55'}"><div class="text-3xl">${c.flag}</div><div class="text-xs font-bold mt-1">${c.name}</div>${d?`<span class="inline-block mt-1 stamp-ring text-[9px] px-2 py-0.5 rounded text-[var(--accent)]">STAMPED</span>`:''}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJourney(el) {
+      const u = state.users[state.currentUser];
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="glass-card p-5 overflow-x-auto">
+            <h3 class="font-bold mb-3">المستويات السبعة (بدون قفل أي وصفة)</h3>
+            <div class="flex gap-3 min-w-max">
+              ${LEVELS.map(lv => {
+                const ok = u.xp >= lv.minXP;
+                return `<div class="w-40 p-3 rounded-xl border ${ok?'border-[var(--accent)] bg-[var(--accent-soft)]':'border-white/10 opacity-50'} text-center"><div class="text-[11px] text-[var(--accent)]">LV ${lv.level}</div><div class="font-bold text-sm mt-1">${lv.name}</div><div class="text-[10px]">${lv.minXP} XP</div>${ok?`<button onclick="openCertificate('${lv.name}')" class="mt-2 text-[10px] underline text-[#d4af37] cursor-pointer">عرض الشهادة</button>`:''}</div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="glass-card p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${ACHIEVEMENTS.map(a => `<div class="p-3 rounded-xl border ${u.achievements.includes(a.id)?'border-[var(--accent)] bg-[var(--accent-soft)]':'border-white/10 opacity-50'}"><div class="font-bold text-sm">${a.ar} (${a.title})</div><div class="text-xs text-[var(--text-muted)]">${a.desc}</div></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openCertificate(lv) {
+      document.getElementById('cert-nw-logo').innerHTML = getNightWingLogo(42);
+      document.getElementById('cert-user').textContent = state.currentUser;
+      document.getElementById('cert-level').textContent = lv;
+      document.getElementById('cert-date').textContent = new Date().toISOString().slice(0,10);
+      document.getElementById('cert-id').textContent = `NW-TS-${state.currentUser.slice(0,2).toUpperCase()}-2026`;
+      openModal('certificate-modal');
+    }
+
+    function renderThemes(el) {
+      const sc = state.activeScope[state.currentUser] || state.currentUser;
+      const cfg = state.themes[sc];
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="glass-card p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm font-bold">نطاق المظهر الحالي: <span class="text-[var(--accent)]">${sc}'s Theme</span></div>
+            <div class="flex gap-2">
+              <button onclick="state.activeScope[state.currentUser]='Night';saveState();applyTheme();navigateTo('themes')" class="${sc==='Night'?'btn-primary':'btn-outline'} px-3 py-1.5 text-xs">Night</button>
+              <button onclick="state.activeScope[state.currentUser]='Nora';saveState();applyTheme();navigateTo('themes')" class="${sc==='Nora'?'btn-primary':'btn-outline'} px-3 py-1.5 text-xs">Nora</button>
+              <button onclick="state.activeScope[state.currentUser]='Our';saveState();applyTheme();navigateTo('themes')" class="${sc==='Our'?'btn-primary':'btn-outline'} px-3 py-1.5 text-xs">Our Theme</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${THEMES.map(t => `<button onclick="state.themes['${sc}'].preset='${t.id}';state.themes['${sc}'].accent='${t.accent}';saveState();applyTheme();navigateTo('themes')" class="glass-card p-5 text-right cursor-pointer ${cfg.preset===t.id?'ring-2 ring-[var(--accent)]':''}"><div class="flex gap-2 mb-2"><span class="w-5 h-5 rounded-full" style="background:${t.swatch}"></span><span class="w-5 h-5 rounded-full" style="background:${t.accent}"></span></div><div class="font-ui font-bold">${t.name}</div><div class="text-xs text-[var(--text-muted)]">${t.label}</div></button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAbout(el) {
+      el.innerHTML = `
+        <div class="max-w-3xl mx-auto glass-card p-8 md:p-10 text-center space-y-5">
+          <div class="flex justify-center animate-wing">${getNightWingLogo(76)}</div>
+          <h2 class="font-ui text-3xl font-bold text-white">NightWing <span class="text-[#00a8ff]">Inc.</span></h2>
+          <div class="text-xs tracking-[0.35em] uppercase text-[var(--accent)]">BUILDING A SMARTER TOMORROW.</div>
+          <div class="h-px bg-gradient-to-r from-transparent via-[#00a8ff]/40 to-transparent"></div>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            <strong>TWO SPOONS</strong> هو مشروع أكاديمية طهوية خاصة تم تصميمه وتطويره تحت مظلة شركة <strong>NightWing Inc.</strong> ليجمع بين التقنية المستقبلية الفاخرة ودفء التجربة الطهوية المشتركة بين <strong>Night</strong> و <strong>Nora</strong>.
+          </p>
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-[var(--text-muted)]">
+            ملاحظة تقنية: التطبيق مربوط بـ Firebase Authentication و Realtime Database مع حفظ نسخة محلية في المتصفح.
+          </div>
+        </div>
+      `;
+    }
+
+    let cmRec = null, cmIdx = 0, cmSec = 300, cmInt = null;
+    function launchCookingMode(id) {
+      cmRec = allRecipes().find(x => x.id === id);
+      if (!cmRec) return;
+      cmIdx = 0;
+      document.getElementById('cm-title').textContent = cmRec.title;
+      document.getElementById('cm-ingredients').innerHTML = (cmRec.ingredients||[]).map(i=>`<label class="flex items-center gap-2 p-1"><input type="checkbox" class="accent-[#00a8ff]"/><span>${i}</span></label>`).join('');
+      openModal('cooking-mode');
+      renderCMStep();
+    }
+    function renderCMStep() {
+      const steps = cmRec.steps || ['لا توجد خطوات'];
+      document.getElementById('cm-progress').style.width = Math.round(((cmIdx+1)/steps.length)*100) + '%';
+      const txt = steps[cmIdx];
+      document.getElementById('cm-step-box').innerHTML = `
+        <div class="text-xs text-[var(--accent)] font-bold mb-2">الخطوة ${cmIdx+1} من ${steps.length}</div>
+        <p class="text-xl md:text-2xl font-semibold leading-relaxed">${txt}</p>
+        ${/(نار|فرن|سكين|سخن|غلي)/.test(txt)?`<div class="mt-5 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-2 rounded-xl inline-block">⚠️ تذكير سلامة: انتبه عند استخدام الحرارة أو الأدوات الحادة.</div>`:''}
+      `;
+      const last = cmIdx === steps.length - 1;
+      document.getElementById('cm-nav').innerHTML = `
+        <button onclick="if(cmIdx>0){cmIdx--;renderCMStep();}" class="btn-outline px-4 py-2 text-xs">← السابقة</button>
+        ${last ? `<button onclick="finishCM()" class="btn-gold px-5 py-2 text-xs">إتمام الوصفة (+50 XP)</button>` : `<button onclick="cmIdx++;renderCMStep();" class="btn-primary px-5 py-2 text-xs">التالية →</button>`}
+      `;
+    }
+    function finishCM() {
+      const u = state.users[state.currentUser];
+      if (!u.completed.includes(cmRec.id)) u.completed.push(cmRec.id);
+      awardXP(50, 'r_'+cmRec.id, `إكمال وصفة: ${cmRec.title}`);
+      unlockAch('first_bite');
+      if (cmRec.country && !u.discovered.includes(cmRec.country)) {
+        u.discovered.push(cmRec.country);
+        awardXP(40, 'd_'+cmRec.country, `اكتشاف دولة ${cmRec.country} في جواز التذوق`);
+      }
+      saveState(); closeCookingMode(); navigateTo(state.currentView);
+    }
+    function closeCookingMode() { if(cmInt){clearInterval(cmInt);cmInt=null;} closeModal('cooking-mode'); }
+    function setTimerMinutes() { cmSec = (parseInt(document.getElementById('cm-timer-min').value)||5)*60; updateTimer(); }
+    function updateTimer() { document.getElementById('cm-timer-display').textContent = `${String(Math.floor(cmSec/60)).padStart(2,'0')}:${String(cmSec%60).padStart(2,'0')}`; }
+    function resetTimer() { if(cmInt){clearInterval(cmInt);cmInt=null;} setTimerMinutes(); document.getElementById('cm-timer-btn').textContent='تشغيل'; }
+    function toggleTimer() {
+      if (cmInt) { clearInterval(cmInt); cmInt=null; document.getElementById('cm-timer-btn').textContent='تشغيل'; }
+      else { cmInt = setInterval(()=>{ if(cmSec>0){cmSec--;updateTimer();} else{clearInterval(cmInt);cmInt=null;showToast('انتهى المؤقت! ⏰','xp');}},1000); document.getElementById('cm-timer-btn').textContent='إيقاف'; }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('splash-logo').innerHTML = getNightWingLogo(74);
+      document.getElementById('login-nw-logo').innerHTML = getNightWingLogo(62);
+      document.getElementById('sidebar-nw-logo').innerHTML = getNightWingLogo(36);
+      applyTheme();
+      lucide.createIcons();
+      setTimeout(() => {
+        const sp = document.getElementById('splash-screen');
+        if (sp) {
+          sp.style.opacity = '0';
+          setTimeout(() => sp.remove(), 500);
+        }
+      }, 900);
+    });
+  </script>
+
+  <!-- ================= FIREBASE AUTH & RTDB INTEGRATION ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnp3_exVPBpXED7lMegClaRp5jobfcYsc",
+      authDomain: "two-spoons-23739.firebaseapp.com",
+      databaseURL: "https://two-spoons-23739-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "two-spoons-23739",
+      storageBucket: "two-spoons-23739.firebasestorage.app",
+      messagingSenderId: "908216501038",
+      appId: "1:908216501038:web:b65f12194dd9081aa2b0bf"
+    };
+
+    const AUTHORIZED_UIDS = {
+      Night: "n4HZVhtZgUcaexkkT4I60yH6QXm2",
+      Nora: "B3aaUW4q7UQ3boJiEraZ17bGbCB3"
+    };
+
+    // استبدل هذه القيم بالبريد الإلكتروني الحقيقي لحساب Night وحساب Nora في Firebase Authentication
+    const USER_EMAILS = {
+      night: "night@example.com",
+      nora: "nora@example.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const rtdb = getDatabase(app);
+
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+
+    function getSharedPayload(st) {
+      return {
+        customRecipes: st.customRecipes,
+        memories: st.memories,
+        inventory: st.inventory,
+        users: st.users,
+        mystery: st.mystery,
+        cookSession: st.cookSession,
+        weeklyDone: st.weeklyDone
+      };
+    }
+
+    function applyRemoteState(remoteData, matchedName, remember) {
+      if (!remoteData || typeof remoteData !== "object") return;
+      Object.assign(window.state, remoteData);
+      window.state.currentUser = matchedName;
+      window.state.remember = remember;
+      try {
+        localStorage.setItem("two_spoons_nw_v2", JSON.stringify(window.state));
+      } catch (e) {}
+    }
+
+    if (loginForm) {
+      loginForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const rawUser = document.getElementById("login-username").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
+        const remember = document.getElementById("login-remember").checked;
+
+        if (rawUser !== "night" && rawUser !== "nora") {
+          loginError.textContent = "الدخول متاح فقط لـ Night أو Nora.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+
+        if (!password) {
+          loginError.textContent = "الرجاء إدخال كلمة المرور.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+
+        const email = USER_EMAILS[rawUser];
+        if (!email || email.endsWith("@example.com")) {
+          loginError.textContent = "يرجى وضع البريد الإلكتروني الفعلي لحساب Night و Nora في USER_EMAILS.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+
+        try {
+          loginError.classList.add("hidden");
+          await setPersistence(
+            auth,
+            remember ? browserLocalPersistence : browserSessionPersistence
+          );
+
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          const allowed = Object.values(AUTHORIZED_UIDS);
+
+          if (!allowed.includes(cred.user.uid)) {
+            await signOut(auth);
+            loginError.textContent = "هذا الحساب غير مصرح له بالدخول إلى TWO SPOONS.";
+            loginError.classList.remove("hidden");
+            return;
+          }
+
+          const matchedName = cred.user.uid === AUTHORIZED_UIDS.Night ? "Night" : "Nora";
+          window.state.currentUser = matchedName;
+          window.state.remember = remember;
+          try {
+            localStorage.setItem("two_spoons_nw_v2", JSON.stringify(window.state));
+          } catch (e) {}
+
+          try {
+            const snap = await get(ref(rtdb, "twoSpoonsSharedState"));
+            if (snap.exists()) {
+              applyRemoteState(snap.val(), matchedName, remember);
+            } else {
+              await set(ref(rtdb, "twoSpoonsSharedState"), getSharedPayload(window.state));
+            }
+          } catch (dbErr) {
+            console.warn("Realtime DB sync note:", dbErr);
+          }
+
+          window.enterApp();
+        } catch (err) {
+          loginError.textContent = "بيانات الدخول غير صحيحة أو تعذر الاتصال بـ Firebase.";
+          loginError.classList.remove("hidden");
+        }
+      };
+    }
+
+    const baseSaveState = window.saveState;
+    window.saveState = function () {
+      if (typeof baseSaveState === "function") {
+        baseSaveState();
+      }
+      if (auth.currentUser && window.state && window.state.currentUser) {
+        const allowed = Object.values(AUTHORIZED_UIDS);
+        if (allowed.includes(auth.currentUser.uid)) {
+          set(ref(rtdb, "twoSpoonsSharedState"), getSharedPayload(window.state)).catch(() => {});
+        }
+      }
+    };
+
+    window.logout = async function () {
+      try {
+        await signOut(auth);
+      } catch (e) {}
+      window.state.currentUser = null;
+      try {
+        localStorage.setItem("two_spoons_nw_v2", JSON.stringify(window.state));
+      } catch (e) {}
+      if (typeof window.showLoginScreen === "function") {
+        window.showLoginScreen();
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      const allowed = Object.values(AUTHORIZED_UIDS);
+      if (!allowed.includes(user.uid)) {
+        await signOut(auth);
+        return;
+      }
+      if (window.state && window.state.remember) {
+        const matchedName = user.uid === AUTHORIZED_UIDS.Night ? "Night" : "Nora";
+        window.state.currentUser = matchedName;
+        try {
+          const snap = await get(ref(rtdb, "twoSpoonsSharedState"));
+          if (snap.exists()) {
+            applyRemoteState(snap.val(), matchedName, true);
+          }
+        } catch (e) {}
+        window.enterApp();
+      }
+    });
+  </script>
+</body>
+</html>
